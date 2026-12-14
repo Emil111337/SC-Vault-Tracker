@@ -91,6 +91,7 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--acc)}.bar input{
 
 .av{display:inline-block;width:7px;height:7px;flex:none;margin-left:6px;vertical-align:1px;background:var(--c,#3cc8ff);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .ow{display:inline-flex;align-items:center;gap:6px;max-width:120px;font:600 9px Orbitron,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}.ow .av{margin:0}
+.ppl{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.pr{display:flex;align-items:center;gap:10px;padding:6px 0}.pr .av{margin:0}.pr b{font:600 12px Orbitron,sans-serif;letter-spacing:.08em}.pr small{flex:1;color:var(--dim);font-size:14px}.rmo{display:flex;flex-direction:column;gap:8px;margin-top:8px}.rmo label{display:flex;align-items:center;gap:8px;cursor:pointer}.rmo input{width:auto}
 .fl{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;min-width:0}.lr .ow{flex:none}
 #who .av,#meb .av,.lr .av{margin:0 6px 0 0}#meb{display:inline-flex;align-items:center}#who:empty{display:none}
 .pal{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;background:var(--c)}.sw.on{border-color:var(--text);box-shadow:0 0 0 2px var(--c)}
@@ -139,7 +140,7 @@ const opts=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 let S={items:[],builds:[],ships:[]},F={cat:'All',q:'',cls:'',rar:'',loc:'',own:'',equ:'',sort:'rar'},tab='vault',ref=null,tm,cur,isNew,cb,cbNew,curO,csO,cbO;
 try{const c=localStorage.getItem('scvault');if(c)S=JSON.parse(c)}catch(e){}
-const norm=()=>{S.items=S.items||[];S.players=S.players||[];S.builds=S.builds||[];S.ships=S.ships||[];const ids=new Set(S.items.map(i=>i.id));S.ships.forEach(h=>{h.slots=h.slots||[];h.slots.forEach(s=>{if(s.item&&!ids.has(s.item))s.item=null})})};
+const norm=()=>{S.items=S.items||[];S.players=S.players||[];S.builds=S.builds||[];S.ships=S.ships||[];S.gone=S.gone||[];if(S.gone.length){const g=new Set(S.gone.map(x=>x.id));S.players=S.players.filter(p=>!g.has(p.id))}const ids=new Set(S.items.map(i=>i.id));S.ships.forEach(h=>{h.slots=h.slots||[];h.slots.forEach(s=>{if(s.item&&!ids.has(s.item))s.item=null})})};
 function persist(){ensureMe();try{localStorage.setItem('scvault',JSON.stringify(S))}catch(e){say('Could not save in this browser (storage full or blocked).',1)}SYNC.touch();render()}
 const own=(b,s)=>vis(S.items).filter(i=>i.sub===s.sub&&(!s.size||String(i.size||'').toLowerCase()===s.size.toLowerCase())&&(!b.cls||i.cls===b.cls));
 const have=(b,s)=>own(b,s).reduce((n,i)=>n+(+i.qty||0),0);
@@ -161,24 +162,36 @@ const ownTag=id=>{const p=pl(id);return p?`<span class="ow" title="Belongs to ${
 const vis=L=>F.own?L.filter(o=>F.own==='__none'?!pl(o.owner):o.owner===F.own):L;
 const ownOpts=v=>'<option value="">Nobody (untagged)</option>'+(S.players||[]).map(p=>`<option value="${esc(p.id)}"${p.id===v?' selected':''}>${esc(p.name)}${ME&&p.id===ME.id?' (you)':''}</option>`).join('');
 const myId=()=>ME?ME.id:'';
-function ensureMe(){if(!ME)return false;S.players=S.players||[];if(S.players.some(p=>p.id===ME.id))return false;S.players.push({id:ME.id,name:ME.name,color:ME.color,t:Date.now()});return true}
+function ensureMe(){if(!ME)return false;S.players=S.players||[];S.gone=S.gone||[];if(S.players.some(p=>p.id===ME.id)||S.gone.some(g=>g.id===ME.id))return false;S.players.push({id:ME.id,name:ME.name,color:ME.color,t:Date.now()});return true}
 function whoBar(){
  const P=S.players||[],el=$('#who');
- $('#meb').innerHTML=ME?`<span class="av" style="--c:${esc(ME.color)}"></span>${esc(ME.name)}`:'PROFILE';
+ $('#meb').innerHTML=ME&&!(S.gone||[]).some(g=>g.id===ME.id)?`<span class="av" style="--c:${esc(ME.color)}"></span>${esc(ME.name)}`:'PROFILE';
  if(P.length<2){el.innerHTML='';F.own='';return}
  if(F.own&&F.own!=='__none'&&!pl(F.own))F.own='';
  const cnt=id=>S.items.filter(i=>i.owner===id).length+S.ships.filter(x=>x.owner===id).length,un=S.items.filter(i=>!pl(i.owner)).length+S.ships.filter(x=>!pl(x.owner)).length;
  el.innerHTML=`<button class="${F.own?'':'on'}" data-w="">EVERYONE <em>${S.items.length+S.ships.length}</em></button>`+P.map(p=>`<button class="${F.own===p.id?'on':''}" data-w="${esc(p.id)}">${avatar(p.id)}${esc(p.name.toUpperCase())}${ME&&p.id===ME.id?' (YOU)':''} <em>${cnt(p.id)}</em></button>`).join('')+(un?`<button class="${F.own==='__none'?'on':''}" data-w="__none">UNTAGGED <em>${un}</em></button>`:'')}
 function showProfile(first){
- PFIRST=!!first;const un=S.items.filter(i=>!pl(i.owner)).length+S.ships.filter(x=>!pl(x.owner)).length,used=new Set((S.players||[]).filter(x=>!ME||x.id!==ME.id).map(x=>x.color));
+ PFIRST=!!first;const gone=ME&&(S.gone||[]).some(g=>g.id===ME.id),others=(S.players||[]).filter(p=>!ME||p.id!==ME.id),cn=id=>S.items.filter(i=>i.owner===id).length+' items · '+S.ships.filter(x=>x.owner===id).length+' ships';const un=S.items.filter(i=>!pl(i.owner)).length+S.ships.filter(x=>!pl(x.owner)).length,used=new Set((S.players||[]).filter(x=>!ME||x.id!==ME.id).map(x=>x.color));
  PCUR=ME?ME.color:(PCOL.find(c=>!used.has(c))||PCOL[0]);
- $('#box').innerHTML=`<h2>${ME?'YOUR PLAYER PROFILE':'WHO ARE YOU?'}</h2><p class="dim">When a vault is shared, every item and ship you add is tagged with your name and colour, so both of you can see whose is whose.</p><div class="fm"><label class="w">YOUR NAME<input id="me_name" maxlength="24" placeholder="Your in-game handle" value="${esc(ME?ME.name:'')}"></label><div class="w"><span class="dim">COLOUR</span><div class="pal">${PCOL.map(c=>`<i class="sw${c===PCUR?' on':''}" data-act="meCol" data-col="${c}" style="--c:${c}"></i>`).join('')}</div></div>${un?`<div class="w dim"><input type="checkbox" id="me_claim" ${!ME||first?'checked':''} style="width:auto;margin-right:8px">Mark my ${un} untagged entr${un===1?'y':'ies'} as mine</div>`:''}</div><div class="row"><span></span><button data-act="close">CANCEL</button><button class="pri" data-act="meSave">SAVE</button></div>`;openM();$('#me_name').focus()}
+ $('#box').innerHTML=`<h2>${ME?'YOUR PLAYER PROFILE':'WHO ARE YOU?'}</h2>${gone?'<p class="dim" style="color:#ff6b5b">You were removed from this shared vault. Press SAVE to add yourself back.</p>':''}<p class="dim">When a vault is shared, every item and ship you add is tagged with your name and colour, so both of you can see whose is whose.</p><div class="fm"><label class="w">YOUR NAME<input id="me_name" maxlength="24" placeholder="Your in-game handle" value="${esc(ME?ME.name:'')}"></label><div class="w"><span class="dim">COLOUR</span><div class="pal">${PCOL.map(c=>`<i class="sw${c===PCUR?' on':''}" data-act="meCol" data-col="${c}" style="--c:${c}"></i>`).join('')}</div></div>${un?`<div class="w dim"><input type="checkbox" id="me_claim" ${!ME||first?'checked':''} style="width:auto;margin-right:8px">Mark my ${un} untagged entr${un===1?'y':'ies'} as mine</div>`:''}</div>${others.length?`<div class="ppl"><span class="dim">PEOPLE IN THIS VAULT</span>${others.map(p=>`<div class="pr"><span class="av" style="--c:${esc(p.color)}"></span><b>${esc(p.name)}</b><small>${cn(p.id)}</small><button class="danger" data-act="rmPlayer" data-id="${esc(p.id)}">REMOVE</button></div>`).join('')}</div>`:''}<div class="row"><span></span><button data-act="close">CANCEL</button><button class="pri" data-act="meSave">SAVE</button></div>`;openM();$('#me_name').focus()}
 function meSave(){
  const name=$('#me_name').value.trim().slice(0,24);if(!name)return $('#me_name').focus();
  const id=ME?ME.id:'p'+uid();ME={id,name,color:PCUR};try{localStorage.setItem('scv_me',JSON.stringify(ME))}catch(e){}
- S.players=S.players||[];const k=S.players.findIndex(x=>x.id===id),rec={id,name,color:PCUR,t:k>=0?S.players[k].t:Date.now()};if(k>=0)S.players[k]=rec;else S.players.push(rec);
+ S.gone=(S.gone||[]).filter(g=>g.id!==id);S.players=S.players||[];const k=S.players.findIndex(x=>x.id===id),rec={id,name,color:PCUR,t:k>=0?S.players[k].t:Date.now()};if(k>=0)S.players[k]=rec;else S.players.push(rec);
  const cl=$('#me_claim');if(cl&&cl.checked){S.items.forEach(i=>{if(!pl(i.owner))i.owner=id});S.ships.forEach(x=>{if(!pl(x.owner))x.owner=id})}
  closeM();persist();if(PFIRST&&SYNC.status().on)showSync('Profile saved. Your friend can join with the code below.')}
+let RM=null;
+function showRemovePlayer(id){
+ const p=pl(id);if(!p)return;RM=id;
+ const ni=S.items.filter(i=>i.owner===id).length,ns=S.ships.filter(x=>x.owner===id).length,own=ni+ns,nm=esc(p.name);
+ $('#box').innerHTML=`<h2>REMOVE ${nm.toUpperCase()}</h2><p class="dim">${nm} will disappear from the list for everyone who shares this vault, and will not come back on its own.${own?` ${nm} currently owns ${ni} item${ni===1?'':'s'} and ${ns} ship${ns===1?'':'s'}. What should happen to them?`:' Nothing is tagged to them, so nothing else changes.'}</p>${own?`<div class="rmo"><label><input type="radio" name="rmo" value="none" checked> Keep them, but untagged</label><label><input type="radio" name="rmo" value="me"${ME?'':' disabled'}> Give them to me${ME?'':' (set up your profile first)'}</label><label><input type="radio" name="rmo" value="del"> Delete them too (parts fitted on deleted ships come off)</label></div>`:''}<div class="row"><span></span><button data-act="me">BACK</button><button class="danger" data-act="rmGo">REMOVE ${nm.toUpperCase()}</button></div>`;openM()}
+function removePlayer(){
+ const id=RM,p=pl(id);if(!p){closeM();return}
+ const r=document.querySelector('input[name=rmo]:checked'),how=r?r.value:'none';
+ if(how==='del'){S.items=S.items.filter(i=>i.owner!==id);S.ships=S.ships.filter(x=>x.owner!==id)}
+ else{const to=how==='me'&&ME?ME.id:'';S.items.forEach(i=>{if(i.owner===id)i.owner=to});S.ships.forEach(x=>{if(x.owner===id)x.owner=to})}
+ S.players=S.players.filter(x=>x.id!==id);S.gone=S.gone||[];if(!S.gone.some(g=>g.id===id))S.gone.push({id,name:p.name,t:Date.now()});
+ if(F.own===id)F.own='';RM=null;closeM();persist()}
 const PLACES=[['Lorville','Hurston','City'],['Teasa Spaceport','Hurston','Spaceport'],['Everus Harbor','Hurston','Station'],['Hurston','Hurston','Planet'],['Arial','Hurston','Moon'],['Aberdeen','Hurston','Moon'],['Magda','Hurston','Moon'],['Ita','Hurston','Moon'],
 ['Orison','Crusader','City'],['August Dunlow Spaceport','Crusader','Spaceport'],['Seraphim Station','Crusader','Station'],['Crusader','Crusader','Planet'],['Cellin','Crusader','Moon'],['Daymar','Crusader','Moon'],['Yela','Crusader','Moon'],['Grim HEX','Crusader','Station'],
 ['Area18','ArcCorp','City'],['Riker Memorial Spaceport','ArcCorp','Spaceport'],['Baijini Point','ArcCorp','Station'],['ArcCorp','ArcCorp','Planet'],['Lyria','ArcCorp','Moon'],['Wala','ArcCorp','Moon'],
@@ -384,7 +397,7 @@ function openPicker(hid,sid){
 function equip(id){const h=S.ships.find(x=>x.id===PK.h),s=h&&h.slots.find(x=>x.id===PK.s),it=S.items.find(i=>i.id===id);if(!s||!it)return;const f=fitted(id);if(f.length>=(+it.qty||0)){const o=f.find(x=>x.s!==s);if(o)o.s.item=null}s.item=id;closeM();persist()}
 const two=(el,fn,t)=>{if(el.dataset.s)fn();else{el.dataset.s=1;el.textContent=t||'CONFIRM?'}};
 const acts={
- add:()=>editItem(),close:closeM,me:()=>showProfile(),meCol(d){PCUR=d.col;document.querySelectorAll('.sw').forEach(e=>e.classList.toggle('on',e.dataset.col===d.col))},meSave,moveItem:d=>moveForm('i',d.id),moveShip:d=>moveForm('s',d.id),doMove,editItemRow:d=>editItem(d.id),sync:()=>showSync(),
+ add:()=>editItem(),close:closeM,me:()=>showProfile(),meCol(d){PCUR=d.col;document.querySelectorAll('.sw').forEach(e=>e.classList.toggle('on',e.dataset.col===d.col))},meSave,rmPlayer:d=>showRemovePlayer(d.id),rmGo:()=>removePlayer(),moveItem:d=>moveForm('i',d.id),moveShip:d=>moveForm('s',d.id),doMove,editItemRow:d=>editItem(d.id),sync:()=>showSync(),
  syJoin(){const v=$('#sy_code').value.trim();if(!v)return $('#sy_code').focus();return syGo(v)},
  syNew(){const v=$('#sy_url').value.trim();if(!v)return $('#sy_url').focus();return syGo(v)},
  syNow(){SYNC.now();showSync('Syncing…')},
@@ -590,7 +603,7 @@ function mergeRec(b,l,r){const ml=l._m||0,mr=r._m||0,o=mergeObj(isO(b)?b:{},l,r,
 // an editor was open on version o; the user saved e; c is what the record looks like now (it may have changed meanwhile). Keep their edits AND whatever arrived while the form was open.
 function mergeEdit(o,e,c){if(!o||!c)return e;EDIT=true;try{const m=mergeObj(o,e,c,1,0);if(c._m!==undefined)m._m=c._m;return m}finally{EDIT=false}}
 const SYNC=(()=>{
-const SYK='scv_sync',BK='scv_syncbase',MK='scv_sm',KINDS=['items','builds','ships','players'];
+const SYK='scv_sync',BK='scv_syncbase',MK='scv_sm',KINDS=['items','builds','ships','players','gone'];
 const st={ok:null,err:'',last:0,seen:false,lrev:null,full:0,busy:false,again:false,ch:null};
 let lv=0,kt=0,off=0,offAt=0,SM=null;
 try{SM=JSON.parse(localStorage.getItem(MK)||'null')}catch(e){}
