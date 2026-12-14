@@ -2,7 +2,6 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rare Loot Vault</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2304080e'/%3E%3Cpath d='M12 2.5l8 4.7v9.6l-8 4.7-8-4.7V7.2z' fill='none' stroke='%233cc8ff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12 7.5l4 2.3v4.4l-4 2.3-4-2.3V9.8z' fill='%233cc8ff'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#04080e;--bg2:#09141f;--panel:rgba(12,26,42,.88);--line:rgba(80,190,255,.24);--grid:rgba(80,190,255,.05);--text:#d6ecf8;--dim:#7d9bb0;--acc:#3cc8ff;--glow:0 0 18px rgba(60,200,255,.3);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -95,9 +94,6 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--acc)}.bar input{
 .fl{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;min-width:0}.lr .ow{flex:none}
 #who .av,#meb .av,.lr .av{margin:0 6px 0 0}#meb{display:inline-flex;align-items:center}#who:empty{display:none}
 .pal{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;background:var(--c)}.sw.on{border-color:var(--text);box-shadow:0 0 0 2px var(--c)}
-.ck{width:16px;height:16px;margin:0;flex:none;accent-color:var(--acc);cursor:pointer;padding:0}.lr.sel{background:rgba(60,200,255,.1)}
-.pk{font:700 9px Orbitron,sans-serif;letter-spacing:.12em;border:1px solid var(--line);padding:1px 6px;margin-left:8px;color:var(--dim);cursor:pointer}.pk:hover,.pk.on{color:var(--acc);border-color:var(--acc)}
-#selbar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding:10px 12px;background:var(--bg2);border:1px solid var(--acc);box-shadow:var(--glow)}#selbar input{flex:1 1 220px}#selbar b{font-size:12px;letter-spacing:.14em;color:var(--acc)}
 </style></head><body>
 <header>
  <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7z"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z"/></svg><div><b>RARE LOOT VAULT</b><small>PERSONAL INVENTORY // MOBIGLAS</small></div></div>
@@ -124,10 +120,9 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--acc)}.bar input{
   <div id="sgrid" style="margin-top:12px"></div>
  </section>
 <section id="locsec" hidden>
-  <div class="qa"><input id="lq" placeholder="Where is…? Type an item or ship name to find every place it is stored"><button data-act="selAll">SELECT ALL SHOWN</button></div>
+  <div class="qa"><input id="lq" placeholder="Where is…? Type an item or ship name to find every place it is stored"></div>
   <div class="dim" id="lsum" style="margin:6px 0 12px"></div>
   <div id="lgrid" class="lcols"></div>
-  <div id="selbar" hidden><b class="orb" id="selct"></b><input id="selto" list="locdl" autocomplete="off" placeholder="Move everything selected to… (station, city, moon)"><button class="pri" data-act="selMove">MOVE SELECTED</button><button data-act="selClear">CLEAR</button></div>
  </section>
 </main>
 <footer style="text-align:center;color:var(--dim);font-size:12px;padding:0 0 24px">Item data: Star Citizen Wiki API (api.star-citizen.wiki). Your vault is saved in this browser; use SYNC to share it with a friend, and DATA to keep a backup.</footer>
@@ -142,7 +137,7 @@ const RAR=['Uncommon','Rare','Very Rare','Legendary'],RC={'Uncommon':'#5fd36b','
 const CLS=['Military','Stealth','Industrial','Competition','Civilian'],SLOTSUBS=[...CATS['Components'],...CATS['Ship Weapons'],...CATS['Missiles']];
 const opts=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-let S={items:[],builds:[],ships:[]},F={cat:'All',q:'',cls:'',rar:'',loc:'',own:'',equ:'',sort:'rar'},tab='vault',ref=null,tm,cur,isNew,cb,cbNew;
+let S={items:[],builds:[],ships:[]},F={cat:'All',q:'',cls:'',rar:'',loc:'',own:'',equ:'',sort:'rar'},tab='vault',ref=null,tm,cur,isNew,cb,cbNew,curO,csO,cbO;
 try{const c=localStorage.getItem('scvault');if(c)S=JSON.parse(c)}catch(e){}
 const norm=()=>{S.items=S.items||[];S.players=S.players||[];S.builds=S.builds||[];S.ships=S.ships||[];const ids=new Set(S.items.map(i=>i.id));S.ships.forEach(h=>{h.slots=h.slots||[];h.slots.forEach(s=>{if(s.item&&!ids.has(s.item))s.item=null})})};
 function persist(){ensureMe();try{localStorage.setItem('scvault',JSON.stringify(S))}catch(e){say('Could not save in this browser (storage full or blocked).',1)}SYNC.touch();render()}
@@ -208,25 +203,25 @@ function locList(){const u=usedLocs(),sig=[...u.keys()].sort().join('|');if(sig=
  $('#locdl').innerHTML=[...[...u.values()].sort((a,b)=>b.items+b.ships-a.items-a.ships).map(e=>[e.name,'in your vault · '+ctx(e.name)]),...PLACES.filter(p=>!u.has(locKey(p[0]))).map(p=>[p[0],p[1]+' · '+p[2]])].map(([v,l])=>`<option value="${esc(v)}" label="${esc(l)}"></option>`).join('')}
 const PIN='<svg viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const stackKey=i=>[i.name,i.cat,i.sub,i.size,i.grade,i.cls,i.mfr,i.rar,i.slug,i.owner].map(x=>String(x||'').toLowerCase()).join('|');
-function locsView(){PLROWS={};
+function locsView(){
  const q=($('#lq').value||'').trim().toLowerCase(),m=new Map(),slot=l=>{const k=locKey(l);let e=m.get(k);if(!e){e={key:k,name:k?locName(l):'No location set',items:[],ships:[]};m.set(k,e)}return e};
  const hit=t=>!q||t.toLowerCase().includes(q);
  vis(S.items).filter(i=>hit([i.name,i.mfr,i.sub,i.size,i.notes].join(' '))).forEach(i=>slot(i.loc).items.push(i));
  vis(S.ships).filter(s=>hit([shipName(s),s.name,s.mfr,s.role,s.notes].join(' '))).forEach(s=>slot(s.loc).ships.push(s));
  const all=[...m.values()],un=all.find(e=>!e.key),placed=all.filter(e=>e.key),total=vis(S.items).filter(i=>!locKey(i.loc)).length+vis(S.ships).filter(s=>!locKey(s.loc)).length;
- $('#lsum').innerHTML=(LNOTE?'<span class="ok">'+esc(LNOTE)+'</span> · ':'')+(q?'Showing places that hold “'+esc(q)+'”: ':'')+placed.length+' place'+(placed.length===1?'':'s')+(total&&!q?' · <b style="color:#ffb347">'+total+' entr'+(total===1?'y':'ies')+' without a location</b>':'');
- const card=e=>{const rows=e.items.length+e.ships.length,units=e.items.reduce((n,i)=>n+(+i.qty||0),0),k='l:'+(e.key||'none'),op=q?true:OPEN[k]!==undefined?OPEN[k]:rows<=6||!e.key,pl=PBY.get(e.key),ks=[...e.ships.map(s=>'s:'+s.id),...e.items.map(i=>'i:'+i.id)],all=ks.length>0&&ks.every(x=>SEL.has(x));PLROWS[k]=ks;
-  return `<details class="grp lc${e.key?'':' un'}" data-k="${esc(k)}"${op?' open':''}><summary><span class="pn">${PIN}</span>${esc(e.name.toUpperCase())}${pl?`<span class="kd">${esc(pl[2])}</span>`:''}<em>${[e.items.length?e.items.length+' item'+(e.items.length===1?'':'s')+' · '+units+' unit'+(units===1?'':'s'):'',e.ships.length?e.ships.length+' ship'+(e.ships.length===1?'':'s'):''].filter(Boolean).join(' · ')}</em><span class="pk${all?' on':''}" data-act="selPlace" data-pk="${esc(k)}">${all?'DESELECT':'SELECT ALL'}</span></summary>`+
-   e.ships.sort((a,b)=>shipName(a).localeCompare(shipName(b))).map(s=>`<div class="lr${SEL.has('s:'+s.id)?' sel':''}" style="--r:${shipCol(s)}"><input type="checkbox" class="ck" data-act="sel" data-k="s:${s.id}"${SEL.has('s:'+s.id)?' checked':''}><i class="rd"></i><span class="ln" data-act="editShip" data-id="${s.id}">${esc(shipName(s))}<small>ship · ${esc([s.mfr,s.role].filter(Boolean).join(' · '))}</small></span>${ownTag(s.owner)}<button data-act="moveShip" data-id="${s.id}">MOVE</button></div>`).join('')+
-   e.items.sort((a,b)=>RAR.indexOf(b.rar)-RAR.indexOf(a.rar)||a.name.localeCompare(b.name)).map(i=>`<div class="lr${SEL.has('i:'+i.id)?' sel':''}" style="--r:${RC[i.rar]||'#3cc8ff'}"><input type="checkbox" class="ck" data-act="sel" data-k="i:${i.id}"${SEL.has('i:'+i.id)?' checked':''}><i class="rd"></i><span class="ln" data-act="editItemRow" data-id="${i.id}">${esc(i.name)}<small>${esc([i.sub,i.size,i.grade&&'Grade '+i.grade].filter(Boolean).join(' · '))}</small></span>${ownTag(i.owner)}<b>×${+i.qty||0}</b><button data-act="moveItem" data-id="${i.id}">MOVE</button></div>`).join('')+`</details>`};
+ $('#lsum').innerHTML=(q?'Showing places that hold “'+esc(q)+'”: ':'')+placed.length+' place'+(placed.length===1?'':'s')+(total&&!q?' · <b style="color:#ffb347">'+total+' entr'+(total===1?'y':'ies')+' without a location</b>':'');
+ const card=e=>{const rows=e.items.length+e.ships.length,units=e.items.reduce((n,i)=>n+(+i.qty||0),0),k='l:'+(e.key||'none'),op=q?true:OPEN[k]!==undefined?OPEN[k]:rows<=6||!e.key,pl=PBY.get(e.key);
+  return `<details class="grp lc${e.key?'':' un'}" data-k="${esc(k)}"${op?' open':''}><summary><span class="pn">${PIN}</span>${esc(e.name.toUpperCase())}${pl?`<span class="kd">${esc(pl[2])}</span>`:''}<em>${[e.items.length?e.items.length+' item'+(e.items.length===1?'':'s')+' · '+units+' unit'+(units===1?'':'s'):'',e.ships.length?e.ships.length+' ship'+(e.ships.length===1?'':'s'):''].filter(Boolean).join(' · ')}</em></summary>`+
+   e.ships.sort((a,b)=>shipName(a).localeCompare(shipName(b))).map(s=>`<div class="lr" style="--r:${shipCol(s)}"><i class="rd"></i><span class="ln" data-act="editShip" data-id="${s.id}">${esc(shipName(s))}<small>ship · ${esc([s.mfr,s.role].filter(Boolean).join(' · '))}</small></span>${ownTag(s.owner)}<button data-act="moveShip" data-id="${s.id}">MOVE</button></div>`).join('')+
+   e.items.sort((a,b)=>RAR.indexOf(b.rar)-RAR.indexOf(a.rar)||a.name.localeCompare(b.name)).map(i=>`<div class="lr" style="--r:${RC[i.rar]||'#3cc8ff'}"><i class="rd"></i><span class="ln" data-act="editItemRow" data-id="${i.id}">${esc(i.name)}<small>${esc([i.sub,i.size,i.grade&&'Grade '+i.grade].filter(Boolean).join(' · '))}</small></span>${ownTag(i.owner)}<b>×${+i.qty||0}</b><button data-act="moveItem" data-id="${i.id}">MOVE</button></div>`).join('')+`</details>`};
  const areaOf=e=>{const p=PBY.get(e.key);return p?p[1]:'Your own places'},groups=new Map();
  placed.forEach(e=>{const a=areaOf(e);if(!groups.has(a))groups.set(a,[]);groups.get(a).push(e)});
  const order=[...AREAS,'Your own places'].filter(a=>groups.has(a));
  const sortIn=(a,e)=>e.sort((x,y)=>a==='Your own places'?x.name.localeCompare(y.name):PBY.get(x.key)[3]-PBY.get(y.key)[3]);
  let out=un?`<div class="gh" style="color:#ffb347"><span class="pn">${PIN}</span><span>NOT PLACED YET</span><em>use MOVE to give them a location</em></div>`+card(un):'';
  order.forEach(a=>{const L=sortIn(a,groups.get(a));out+=`<div class="gh"><span>${esc(a.toUpperCase())}</span><em>${L.length}</em></div>`+L.map(card).join('')});
- [...SEL].forEach(k=>{if(!(k[0]==='s'?S.ships:S.items).some(x=>x.id===k.slice(2)))SEL.delete(k)});$('#selbar').hidden=!SEL.size;$('#selct').textContent=SEL.size+' SELECTED';$('#lgrid').innerHTML=out||`<div class="empty" style="grid-column:1/-1"><h3 class="orb">${q?'NOTHING FOUND':'NOTHING STORED YET'}</h3>${q?'No item or ship matches that name.':'Give your items a location (STORED AT) and they will show up here, grouped by place.'}</div>`}
-let mv=null,LNOTE='',PLROWS={};const SEL=new Set();
+ $('#lgrid').innerHTML=out||`<div class="empty" style="grid-column:1/-1"><h3 class="orb">${q?'NOTHING FOUND':'NOTHING STORED YET'}</h3>${q?'No item or ship matches that name.':'Give your items a location (STORED AT) and they will show up here, grouped by place.'}</div>`}
+let mv=null;
 function moveForm(kind,id){
  const o=(kind==='i'?S.items:S.ships).find(x=>x.id===id);if(!o)return;mv={kind,id};const it=kind==='i',q=it?(+o.qty||0):1,pn=(S.players||[]).length>1;
  $('#box').innerHTML=`<h2>MOVE ${it?'ITEM':'SHIP'}</h2><p class="dim"><b>${esc(it?o.name:shipName(o))}</b>${it?' ×'+q:''} is at <b>${esc(o.loc||'no location set')}</b>${pl(o.owner)?' and belongs to <b>'+esc(pl(o.owner).name)+'</b>':''}.</p><div class="fm">${it&&q>1?`<label>HOW MANY TO MOVE<input id="mv_n" type="number" min="1" max="${q}" value="${q}"></label>`:''}<label class="w">MOVE TO<input id="mv_to" list="locdl" autocomplete="off" placeholder="Start typing a station, city, moon…" value="${esc(o.loc||'')}"></label>${pn?`<label class="w">BELONGS TO (change it to hand it over)<select id="mv_own">${ownOpts(o.owner||'')}</select></label>`:''}</div><div class="row"><span></span><button data-act="close">CANCEL</button><button class="pri" data-act="doMove">MOVE</button></div>`;openM();$('#mv_to').focus();$('#mv_to').select()}
@@ -259,13 +254,13 @@ function builds(){
  $('#blist').innerHTML=S.builds.length?S.builds.map(b=>{const m=missing(b);return `<div class="bcard"><div class="bh"><h3>${esc(b.name)}</h3>${b.cls?`<span class="chip">${esc(b.cls)}</span>`:''}<span class="orb ${m?'miss':'ok'}">${m?m+' TO BUY':'READY'}</span><button data-act="editBuild" data-id="${b.id}">EDIT</button></div>${b.slots.map(s=>{const h=have(b,s),o=own(b,s),ok=h>=s.qty;return `<div class="slot"><b class="${ok?'ok':'miss'}">${ok?'✓':'✗'}</b><div>${esc(s.sub)} ${esc(s.size)} ×${s.qty}<small>${o.map(i=>esc(i.name)+' ×'+i.qty).join(', ')||'nothing owned yet'}</small></div><span class="orb ${ok?'ok':'miss'}">${ok?'OK':'BUY '+(s.qty-h)}</span></div>`}).join('')}</div>`}).join(''):'<div class="empty"><h3 class="orb">NO BUILDS YET</h3>Create a build (for example a stealth ship) and list the slots it needs.</div>';
 }
 function editItem(id){
- const f=id&&S.items.find(i=>i.id===id);cur=f?{...f}:{cat:'Components',sub:'Power Plant',rar:'Rare',qty:1,owner:myId()};isNew=!f;const it=cur;
+ const f=id&&S.items.find(i=>i.id===id);cur=f?{...f}:{cat:'Components',sub:'Power Plant',rar:'Rare',qty:1,owner:myId()};curO=f?JSON.parse(JSON.stringify(f)):null;isNew=!f;const it=cur;
  $('#box').innerHTML=`<h2>${f?'EDIT ITEM':'NEW ITEM'}</h2><div class="fm"><label class="w">NAME<span style="display:flex;gap:6px"><input id="f_name" style="flex:1" placeholder="Type a name, then LOOK UP" value="${esc(it.name)}"><button data-act="fill">LOOK UP</button><button data-act="wiki" title="Search starcitizen.tools">WIKI ↗</button></span></label><div class="w dim" id="fmsg"></div><label>CATEGORY<select id="f_cat">${opts(Object.keys(CATS),it.cat)}</select></label><label>TYPE<select id="f_sub"></select></label><label>MANUFACTURER<input id="f_mfr" value="${esc(it.mfr)}"></label><label>SIZE<input id="f_size" placeholder="S1, S2, S3…" value="${esc(it.size)}"></label><label>GRADE<select id="f_grade">${opts(['','A','B','C','D'],it.grade||'')}</select></label><label>CLASS<select id="f_cls">${opts(['',...CLS],it.cls||'')}</select></label><label>RARITY<select id="f_rar">${opts(RAR,it.rar)}</select></label><label>QUANTITY<input id="f_qty" type="number" min="0" value="${it.qty==null?1:it.qty}"></label>${(S.players||[]).length?`<label>OWNER<select id="f_own">${ownOpts(it.owner||'')}</select></label>`:''}<label class="w">STORED AT<input id="f_loc" list="locdl" autocomplete="off" placeholder="Start typing: Lorville, Port Tressler, a ship…" value="${esc(it.loc)}"></label><label class="w">NOTES<textarea id="f_notes" rows="2">${esc(it.notes)}</textarea></label></div><div class="row">${f?'<button class="danger" data-act="del">DELETE</button>':''}<span></span><button data-act="close">CANCEL</button><button class="pri" data-act="save">SAVE</button></div>`;
  const sub=()=>{const L=CATS[$('#f_cat').value].slice();if(it.sub&&!L.includes(it.sub))L.push(it.sub);$('#f_sub').innerHTML=opts(L,it.sub)};sub();$('#f_cat').onchange=sub;openM();
 }
 function grab(){cb.name=$('#b_name').value;cb.cls=$('#b_cls').value}
 function editBuild(id){
- cb=id?JSON.parse(JSON.stringify(S.builds.find(x=>x.id===id))):{name:'',cls:'',slots:[{sub:'Power Plant',size:'',qty:1}]};cbNew=!id;bform();openM();
+ cb=id?JSON.parse(JSON.stringify(S.builds.find(x=>x.id===id))):{name:'',cls:'',slots:[{sub:'Power Plant',size:'',qty:1}]};cbNew=!id;cbO=id?JSON.parse(JSON.stringify(cb)):null;bform();openM();
 }
 function bform(){
  const b=cb;
@@ -359,22 +354,23 @@ async function refreshShip(id,quiet){
  const h=S.ships.find(x=>x.id===id);if(!h||!h.slug)return false;
  try{
   const t=(await api('/api/ship?slug='+encodeURIComponent(h.slug))).ship,fresh=mkSlots(t.slots);
+  {const pool=(h.slots||[]).slice();fresh.forEach(f=>{const k=pool.findIndex(o=>o.type===f.type&&o.size===f.size&&o.label===f.label);if(k>=0){f.id=pool[k].id;pool.splice(k,1)}})}
   if(!fresh.length){if(!quiet)sayS('The wiki has no hardpoint data for '+h.name+', so its slots were left as they are.',1);return false}
   let lost=0;
-  (h.slots||[]).filter(s=>s.item).forEach(o=>{const m=fresh.find(f=>!f.item&&f.type===o.type&&f.size===o.size)||fresh.find(f=>!f.item&&f.type===o.type);if(m)m.item=o.item;else lost++});
+  (h.slots||[]).filter(s=>s.item).forEach(o=>{const m=fresh.find(f=>f.id===o.id&&!f.item)||fresh.find(f=>!f.item&&f.type===o.type&&f.size===o.size)||fresh.find(f=>!f.item&&f.type===o.type);if(m)m.item=o.item;else lost++});
   h.slots=fresh;h.sv=SV;if(t.msrp)h.msrp=t.msrp;persist();
   if(!quiet)sayS(h.name+' refreshed: '+fresh.length+' slots with the wiki default loadout'+(lost?' ('+lost+' fitted part'+(lost>1?'s':'')+' had no matching slot and '+(lost>1?'were':'was')+' unequipped)':'')+'.');
   return true
  }catch(e){if(!quiet)sayS(String(e.message||e),1);return false}
 }
 async function migrateShips(){
- const old=S.ships.filter(h=>h.src==='wiki'&&h.slug&&h.sv!==SV);if(!old.length)return;
+ const old=S.ships.filter(h=>h.src==='wiki'&&h.slug&&(h.sv||0)<SV);if(!old.length)return;
  sayS('Updating '+old.length+' ship'+(old.length>1?'s':'')+' (adding pledge prices)…');
  let n=0;for(const h of old)if(await refreshShip(h.id,true))n++;
  sayS(n?'Updated '+n+' ship'+(n>1?'s':'')+' with pledge prices.':'Could not update the old ship slots (is the wiki reachable?). They will be retried next time you open the vault.',!n)
 }
 function grabS(){cs.msrp=+$('#sh_px').value||null;cs.rarOv=$('#sh_rar').value;cs.name=$('#sh_name').value;cs.nick=$('#sh_nick').value;cs.loc=canonLoc($('#sh_loc').value);cs.owner=$('#sh_own')?$('#sh_own').value:(cs.owner||'');cs.notes=$('#sh_notes').value}
-function editShip(id){const f=id&&S.ships.find(x=>x.id===id);cs=f?JSON.parse(JSON.stringify(f)):{name:'',nick:'',mfr:'',role:'',size:'',loc:'',notes:'',owner:myId(),slots:[]};csNew=!f;sform();openM()}
+function editShip(id){const f=id&&S.ships.find(x=>x.id===id);cs=f?JSON.parse(JSON.stringify(f)):{name:'',nick:'',mfr:'',role:'',size:'',loc:'',notes:'',owner:myId(),slots:[]};csNew=!f;csO=f?JSON.parse(JSON.stringify(f)):null;sform();openM()}
 function sform(){const h=cs;
  $('#box').innerHTML=`<h2>${csNew?'NEW SHIP':'EDIT SHIP'}</h2><div class="fm"><label>SHIP MODEL<input id="sh_name" value="${esc(h.name)}"></label><label>YOUR NAME FOR IT<input id="sh_nick" placeholder="optional" value="${esc(h.nick)}"></label><label>LOCATION<input id="sh_loc" list="locdl" autocomplete="off" placeholder="Where it is parked" value="${esc(h.loc)}"></label>${(S.players||[]).length?`<label>OWNER<select id="sh_own">${ownOpts(h.owner||'')}</select></label>`:''}<label>NOTES<input id="sh_notes" value="${esc(h.notes)}"></label><label>PLEDGE PRICE (USD)<input id="sh_px" type="number" min="0" placeholder="from the wiki" value="${esc(h.msrp||'')}"></label><label>RARITY<select id="sh_rar"><option value="">Auto (from price)</option>${opts(SRAR,h.rarOv||'')}</select></label></div><p class="dim">Component slots. Fix anything the wiki got wrong, or add your own.</p>${h.slots.map((s,i)=>`<div class="srow2"><select data-ss="${i}" data-sk="type">${opts(SLOTT,s.type)}</select><input data-ss="${i}" data-sk="size" placeholder="Size" value="${esc(s.size)}"><input data-ss="${i}" data-sk="label" placeholder="Label" value="${esc(s.label)}"><button data-act="rmSlotS" data-i="${i}">✕</button></div>`).join('')}<button data-act="addSlotS">+ SLOT</button><div class="row">${csNew?'':'<button class="danger" data-act="delShip">DELETE</button>'}<span></span><button data-act="close">CANCEL</button><button class="pri" data-act="saveShip">SAVE</button></div>`}
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.sk)cs.slots[t.dataset.ss][t.dataset.sk]=t.value});
@@ -389,24 +385,6 @@ function equip(id){const h=S.ships.find(x=>x.id===PK.h),s=h&&h.slots.find(x=>x.i
 const two=(el,fn,t)=>{if(el.dataset.s)fn();else{el.dataset.s=1;el.textContent=t||'CONFIRM?'}};
 const acts={
  add:()=>editItem(),close:closeM,me:()=>showProfile(),meCol(d){PCUR=d.col;document.querySelectorAll('.sw').forEach(e=>e.classList.toggle('on',e.dataset.col===d.col))},meSave,moveItem:d=>moveForm('i',d.id),moveShip:d=>moveForm('s',d.id),doMove,editItemRow:d=>editItem(d.id),sync:()=>showSync(),
- sel(d,el){el.checked?SEL.add(d.k):SEL.delete(d.k);LNOTE='';locsView()},
- selPlace(d,el,e){e.preventDefault();const ks=PLROWS[d.pk]||[],all=ks.length&&ks.every(k=>SEL.has(k));ks.forEach(k=>all?SEL.delete(k):SEL.add(k));LNOTE='';locsView()},
- selAll(){Object.values(PLROWS).forEach(a=>a.forEach(k=>SEL.add(k)));LNOTE='';locsView()},
- selClear(){SEL.clear();LNOTE='';locsView()},
- selMove(){
-  const to=canonLoc($('#selto').value);if(!to)return $('#selto').focus();
-  const tk=locKey(to),rm=new Set();let n=0,u=0;
-  for(const k of [...SEL]){
-   const ship=k[0]==='s',o=(ship?S.ships:S.items).find(x=>x.id===k.slice(2));
-   if(!o||locKey(o.loc)===tk)continue;
-   n++;if(ship){o.loc=to;continue}
-   const q=+o.qty||0;u+=q;
-   const dest=S.items.find(x=>x!==o&&!rm.has(x)&&locKey(x.loc)===tk&&stackKey(x)===stackKey(o));
-   if(dest){dest.qty=(+dest.qty||0)+q;S.ships.forEach(h=>(h.slots||[]).forEach(s=>{if(s.item===o.id)s.item=dest.id}));rm.add(o)}
-   else o.loc=to}
-  if(!n){LNOTE='Everything selected is already at '+to+'.';return locsView()}
-  if(rm.size)S.items=S.items.filter(x=>!rm.has(x));
-  SEL.clear();$('#selto').value='';LNOTE='Moved '+n+' entr'+(n===1?'y':'ies')+' to '+to+'.';persist()},
  syJoin(){const v=$('#sy_code').value.trim();if(!v)return $('#sy_code').focus();return syGo(v)},
  syNew(){const v=$('#sy_url').value.trim();if(!v)return $('#sy_url').focus();return syGo(v)},
  syNow(){SYNC.now();showSync('Syncing…')},
@@ -416,17 +394,17 @@ quick:()=>quick(),quickShip:()=>quickShip(),toggleShip:d=>{OPEN['s:'+d.id]=!OPEN
  unequip(){const h=S.ships.find(x=>x.id===PK.h),s=h&&h.slots.find(x=>x.id===PK.s);if(s)s.item=null;closeM();persist()},
  addSlotS(){grabS();cs.slots.push({id:uid(),type:'Shield',size:'',label:'',item:null});sform()},
  rmSlotS(d){grabS();cs.slots.splice(+d.i,1);sform()},
- saveShip(){grabS();if(!cs.name.trim())return $('#sh_name').focus();cs.name=cs.name.trim();if(csNew){cs.id=uid();cs.t=Date.now();cs.src='manual';S.ships.push(cs)}else{const k=S.ships.findIndex(x=>x.id===cs.id);if(k>=0)S.ships[k]=cs}closeM();persist()},
+ saveShip(){grabS();if(!cs.name.trim())return $('#sh_name').focus();cs.name=cs.name.trim();if(csNew){cs.id=uid();cs.t=Date.now();cs.src='manual';S.ships.push(cs)}else{const k=S.ships.findIndex(x=>x.id===cs.id);if(k>=0)S.ships[k]=mergeEdit(csO,cs,S.ships[k]);else S.ships.push(cs)}closeM();persist()},
  delShip(d,el){two(el,()=>{S.ships=S.ships.filter(x=>x.id!==cs.id);closeM();persist()})},
  fill:(d,el)=>fillForm(el),pick:d=>addFound(PICKS[+d.i]),fpick:d=>applyForm(PICKS[+d.i]),wiki(){window.open('https://starcitizen.tools/index.php?search='+encodeURIComponent($('#f_name').value)+'&title=Special%3ASearch&go=Go','_blank','noopener')},
  save(){const g=k=>$('#f_'+k).value.trim();if(!g('name'))return $('#f_name').focus();
   Object.assign(cur,{name:g('name'),cat:g('cat'),sub:g('sub'),mfr:g('mfr'),size:g('size'),grade:g('grade'),cls:g('cls'),rar:g('rar'),qty:Math.max(0,+g('qty')||0),loc:canonLoc(g('loc')),notes:g('notes'),owner:$('#f_own')?$('#f_own').value:(cur.owner||'')});
-  if(isNew){cur.id=uid();cur.t=Date.now();S.items.push(cur)}else{const k=S.items.findIndex(x=>x.id===cur.id);if(k>=0)S.items[k]=cur}closeM();persist()},
+  if(isNew){cur.id=uid();cur.t=Date.now();S.items.push(cur)}else{const k=S.items.findIndex(x=>x.id===cur.id);if(k>=0)S.items[k]=mergeEdit(curO,cur,S.items[k]);else S.items.push(cur)}closeM();persist()},
  del(d,el){two(el,()=>{S.items=S.items.filter(x=>x.id!==cur.id);closeM();persist()})},
  newBuild:()=>editBuild(),editBuild:d=>editBuild(d.id),
  addslot(){grab();cb.slots.push({sub:'Cooler',size:'',qty:1});bform()},
  rmslot(d){grab();cb.slots.splice(+d.i,1);bform()},
- saveBuild(){grab();if(!cb.name.trim())return $('#b_name').focus();cb.name=cb.name.trim();if(cbNew){cb.id=uid();S.builds.push(cb)}else{const k=S.builds.findIndex(x=>x.id===cb.id);if(k>=0)S.builds[k]=cb}closeM();persist()},
+ saveBuild(){grab();if(!cb.name.trim())return $('#b_name').focus();cb.name=cb.name.trim();if(cbNew){cb.id=uid();S.builds.push(cb)}else{const k=S.builds.findIndex(x=>x.id===cb.id);if(k>=0)S.builds[k]=mergeEdit(cbO,cb,S.builds[k]);else S.builds.push(cb)}closeM();persist()},
  delBuild(d,el){two(el,()=>{S.builds=S.builds.filter(x=>x.id!==cb.id);closeM();persist()})},
  data(){$('#box').innerHTML=`<h2>DATA</h2><p class="dim">Your vault saves automatically. Copy this text as a backup, or paste a backup here and import it.</p><textarea id="dt" rows="8" style="width:100%">${esc(JSON.stringify(S))}</textarea><div class="row"><button class="danger" data-act="reset">RESET ALL</button><span></span><button data-act="close">CLOSE</button><button class="pri" data-act="imp">IMPORT</button></div>`;openM()},
  imp(){try{const p=JSON.parse($('#dt').value);if(!Array.isArray(p.items))throw 0;S=p;closeM();persist()}catch(e){$('#box h2').textContent='DATA // INVALID BACKUP TEXT'}},
@@ -442,14 +420,14 @@ document.addEventListener('click',e=>{
  else if(el=g('[data-c]')){F.cat=el.dataset.c;render()}
  else if(el=g('[data-w]')){F.own=el.dataset.w;render()}
  else if(el=g('[data-q]')){const i=S.items.find(x=>x.id===g('.card').dataset.id);if(i){i.qty=Math.max(0,(+i.qty||0)+ +el.dataset.q);persist()}}
- else if(el=g('[data-act]'))acts[el.dataset.act](el.dataset,el,e);
+ else if(el=g('[data-act]'))acts[el.dataset.act](el.dataset,el);
  else if(el=g('.card'))editItem(el.dataset.id);
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.k)cb.slots[t.dataset.s][t.dataset.k]=t.dataset.k==='qty'?Math.max(1,+t.value||1):t.value});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM();if(e.key==='Enter'){if(e.target.id==='qa')quick();else if(e.target.id==='sq')quickShip();else if(e.target.id==='selto')acts.selMove();else if(e.target.id==='f_name'){e.preventDefault();fillForm(document.querySelector('[data-act=fill]'))}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM();if(e.key==='Enter'){if(e.target.id==='qa')quick();else if(e.target.id==='sq')quickShip();else if(e.target.id==='f_name'){e.preventDefault();fillForm(document.querySelector('[data-act=fill]'))}}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('grp'))OPEN[d.dataset.k]=d.open},true);
 $('#fcls').innerHTML='<option value="">All classes</option>'+opts(CLS);$('#frar').innerHTML='<option value="">All rarities</option>'+opts(RAR);
-$('#q').oninput=e=>{F.q=e.target.value;vault()};$('#fcls').onchange=e=>{F.cls=e.target.value;vault()};$('#frar').onchange=e=>{F.rar=e.target.value;vault()};$('#fsort').onchange=e=>{F.sort=e.target.value;vault()};$('#floc').onchange=e=>{F.loc=e.target.value;vault()};$('#lq').oninput=()=>{LNOTE='';locsView()};try{$('#qloc').value=localStorage.getItem('scv_qloc')||''}catch(e){}$('#qloc').oninput=e=>{try{localStorage.setItem('scv_qloc',e.target.value)}catch(x){}};$('#fsh').onchange=()=>fleet();$('#fequ').onchange=e=>{F.equ=e.target.value;vault()};
+$('#q').oninput=e=>{F.q=e.target.value;vault()};$('#fcls').onchange=e=>{F.cls=e.target.value;vault()};$('#frar').onchange=e=>{F.rar=e.target.value;vault()};$('#fsort').onchange=e=>{F.sort=e.target.value;vault()};$('#floc').onchange=e=>{F.loc=e.target.value;vault()};$('#lq').oninput=()=>locsView();try{$('#qloc').value=localStorage.getItem('scv_qloc')||''}catch(e){}$('#qloc').oninput=e=>{try{localStorage.setItem('scv_qloc',e.target.value)}catch(x){}};$('#fsh').onchange=()=>fleet();$('#fequ').onchange=e=>{F.equ=e.target.value;vault()};
 render();
 // ---- Star Citizen Wiki lookups, straight from the browser (port of the old local helper) ----
 const WIKI=(()=>{
@@ -585,15 +563,60 @@ return{...api,norm,portsToSlots,classify,usd,vbase};
 // ---- Shared vault (optional): merges this browser's vault with a Firebase Realtime Database "room" ----
 // Per-record, three-way merge (what I have / what the room has / what we both last agreed on), so two people
 // editing different things never overwrite each other and deletions travel too.
+// ---- 3-way merge: used by sync and by the editors, so nobody's change is thrown away ----
+const canonJ=v=>v===undefined?'null':Array.isArray(v)?'['+v.map(canonJ).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canonJ(v[k])).join(',')+'}':JSON.stringify(v);
+let EDIT=false;
+const isO=v=>!!v&&typeof v==='object'&&!Array.isArray(v),isIdArr=a=>Array.isArray(a)&&a.every(x=>isO(x)&&x.id!==undefined);
+// b = the version both sides last agreed on, l = my version, r = their version, ml/mr = when each side last edited (the later edit wins a true clash)
+function mergeVal(b,l,r,ml,mr,k){
+ const cl=canonJ(l),cr=canonJ(r);if(cl===cr)return l;
+ const cb=canonJ(b);if(cl===cb)return r;if(cr===cb)return l;
+ if(k==='slots'&&isIdArr(l)&&isIdArr(r))return mergeArr(isIdArr(b)?b:[],l,r,ml,mr);
+ if(isO(l)&&isO(r))return mergeObj(isO(b)?b:{},l,r,ml,mr);
+ return mr>ml?r:ml>mr?l:(cl>cr?l:r)}
+function mergeArr(b,l,r,ml,mr){
+ const B=new Map(b.map(x=>[x.id,x])),L=new Map(l.map(x=>[x.id,x])),R=new Map(r.map(x=>[x.id,x])),out=[];
+ for(const id of [...l.map(x=>x.id),...r.map(x=>x.id).filter(i=>!L.has(i))]){
+  const bx=B.get(id),lx=L.get(id),rx=R.get(id);
+  if(lx&&rx){const sl=!EDIT&&lx._m!==undefined?lx._m:ml,sr=!EDIT&&rx._m!==undefined?rx._m:mr,m=mergeVal(bx,lx,rx,sl,sr,'');if(isO(m)&&!EDIT&&(lx._m!==undefined||rx._m!==undefined))m._m=Math.max(lx._m||0,rx._m||0);out.push(m)}
+  else if(lx){if(!(bx&&canonJ(lx)===canonJ(bx)))out.push(lx)}   // untouched here but removed there: removed. Changed or new here: kept
+  else if(rx){if(!(bx&&canonJ(rx)===canonJ(bx)))out.push(rx)}}
+ return out}
+function mergeObj(b,l,r,ml,mr){
+ const o={};
+ for(const k of new Set([...Object.keys(l),...Object.keys(r)])){if(k==='_m')continue;const m=mergeVal(b[k],l[k],r[k],ml,mr,k);if(m!==undefined)o[k]=m}
+ return o}
+function mergeRec(b,l,r){const ml=l._m||0,mr=r._m||0,o=mergeObj(isO(b)?b:{},l,r,ml,mr);o._m=Math.max(ml,mr);if(!o._m)delete o._m;return o}
+// an editor was open on version o; the user saved e; c is what the record looks like now (it may have changed meanwhile). Keep their edits AND whatever arrived while the form was open.
+function mergeEdit(o,e,c){if(!o||!c)return e;EDIT=true;try{const m=mergeObj(o,e,c,1,0);if(c._m!==undefined)m._m=c._m;return m}finally{EDIT=false}}
 const SYNC=(()=>{
-const SYK='scv_sync',BK='scv_syncbase',KINDS=['items','builds','ships','players'];
-const st={ok:null,err:'',last:0,seen:false,lrev:null,full:0,busy:false,again:false};
-let lv=0,kt=0;
+const SYK='scv_sync',BK='scv_syncbase',MK='scv_sm',KINDS=['items','builds','ships','players'];
+const st={ok:null,err:'',last:0,seen:false,lrev:null,full:0,busy:false,again:false,ch:null};
+let lv=0,kt=0,off=0,offAt=0,SM=null;
+try{SM=JSON.parse(localStorage.getItem(MK)||'null')}catch(e){}
 const cfg=()=>{try{return JSON.parse(localStorage.getItem(SYK)||'{}')||{}}catch(e){return{}}};
 const isOn=()=>{const c=cfg();return!!(c.url&&c.room)};
-const canon=v=>v===undefined?'null':Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v);
+const T=()=>Date.now()+off;   // shared time: this device's clock corrected to the database server's clock
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);
-const editing=()=>$('#modal').classList.contains('open')&&!$('#box .sy');
+const hsh=s=>{let x=2166136261;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)}return(x>>>0).toString(36)+s.length};
+const cnm=r=>{const o={};for(const k in r)if(k!=='_m'&&r[k]!==undefined)o[k]=r[k];return canonJ(o)};   // a record's content, without its edit time
+const saveSM=()=>{try{localStorage.setItem(MK,JSON.stringify(SM))}catch(e){}};
+const recsOf=kind=>Array.isArray(S[kind])?S[kind].filter(r=>r&&typeof r==='object'):[];
+const strip=o=>{const x={};for(const k in o)if(k!=='_m'&&o[k]!==undefined)x[k]=o[k];return x};
+function smSet(kind,r){const k=kind+'/'+r.id;SM[k]=hsh(cnm(r));if(isIdArr(r.slots))for(const s of r.slots)SM[k+'|'+s.id]=hsh(canonJ(strip(s)))}
+function smInit(){if(SM&&typeof SM==='object')return;SM={};for(const kind of KINDS)for(const r of recsOf(kind))if(r.id!==undefined)smSet(kind,r);saveSM()}
+// give every record (and every loadout slot) that changed since we last looked the time of its edit; that time decides a true clash
+function stamp(){
+ smInit();const t=T(),seen=new Set();let ch=false;
+ for(const kind of KINDS)for(const r of recsOf(kind)){
+  if(r.id===undefined||r.id==='')r.id=rid();
+  const k=kind+'/'+r.id;seen.add(k);
+  if(isIdArr(r.slots))for(const s of r.slots)seen.add(k+'|'+s.id);
+  if(SM[k]!==hsh(cnm(r))){
+   if(isIdArr(r.slots))for(const s of r.slots){const sk=k+'|'+s.id;if(SM[sk]!==hsh(canonJ(strip(s)))){s._m=t;SM[sk]=hsh(canonJ(strip(s)))}}
+   r._m=t;SM[k]=hsh(cnm(r));ch=true}}
+ for(const k in SM)if(!seen.has(k)){delete SM[k];ch=true}
+ if(ch)saveSM()}
 async function fb(c,method,path,body,query){
  const url=c.url.replace(/\/+$/,'')+'/rooms/'+c.room+path+'.json'+(query||'');
  let r;try{r=await fetch(url,{method,body:body===undefined?undefined:JSON.stringify(body)})}catch(e){throw{net:1}}
@@ -606,39 +629,46 @@ function errMsg(e,connecting){
  if(c===429)return'Firebase says too many requests. It will retry shortly.';
  if(c)return'Firebase answered with error '+c+'.';
  return connecting?'Could not reach that address. Check the URL and your internet connection.':'Could not reach Firebase. Check your internet connection.'}
+async function clock(c){
+ offAt=Date.now();
+ try{const t0=Date.now();let v=await fb(c,'PUT','/_t',{'.sv':'timestamp'});const t1=Date.now();if(typeof v!=='number')v=await fb(c,'GET','/_t');if(typeof v==='number')off=v-Math.round((t0+t1)/2)}catch(e){}}
+const countRecs=o=>{let n=0;if(o&&typeof o==='object')for(const k of KINDS)if(o[k]&&typeof o[k]==='object')n+=Object.keys(o[k]).length;return n};
 async function round(){
  const c=cfg();if(!(c.url&&c.room)){st.ok=null;return}
  if(st.busy){st.again=true;return}
  st.busy=true;
  try{
-  if(editing())return;
+  if(!offAt||Date.now()-offAt>6e5)await clock(c);
   const rrev=await fb(c,'GET','/rev');
   if(!(st.seen===false||rrev!==st.seen||lv!==st.lrev||Date.now()-st.full>6e4)){st.ok=true;st.err='';st.last=Date.now()/1e3;return}
   let remote=await fb(c,'GET','');remote=remote&&typeof remote==='object'?remote:{};
-  if(editing())return;
   // ---- merge (synchronous, so nothing can change under it) ----
+  stamp();
   let base={};try{base=JSON.parse(localStorage.getItem(BK)||'{}')||{}}catch(e){}
-  const push={},nb={},nextS={};let lchanged=false;
+  if(!countRecs(remote)&&countRecs(base))base={};   // the room looks wiped or unreadable: do not delete anything here because of it, send it all back instead
+  const push={},nb={},nextS={};let lchanged=false,up=0,down=0;
   for(const kind of KINDS){
    const recs=new Map(),L={};
-   for(const r of Array.isArray(S[kind])?S[kind]:[]){if(!r||typeof r!=='object')continue;if(!r.id)r.id=rid();recs.set(String(r.id),r);L[String(r.id)]=canon(r)}
+   for(const r of recsOf(kind)){recs.set(String(r.id),r);L[String(r.id)]=canonJ(r)}
    const R={},rk=remote[kind];if(rk&&typeof rk==='object')for(const i in rk)if(typeof rk[i]==='string')R[i]=rk[i];
    const bk=base[kind],B=bk&&typeof bk==='object'?bk:{},res={},pk={};
    for(const i of new Set([...Object.keys(L),...Object.keys(R),...Object.keys(B)])){
     const l=L[i],r=R[i],b=B[i];let v;
     if(l===r)v=l;else if(l===b)v=r;else if(r===b)v=l;
     else if(l===undefined||r===undefined)v=l===undefined?r:l;   // an edit beats a delete
-    else v=l>r?l:r;                                             // both edited it: same pick on both sides
-    if(v!==l){lchanged=true;if(v===undefined)recs.delete(i);else recs.set(i,JSON.parse(v))}
-    if(v!==r)pk[i]=v===undefined?null:v;
-    if(v!==undefined)res[i]=v}
+    else{let m;try{m=mergeRec(b?JSON.parse(b):undefined,JSON.parse(l),JSON.parse(r))}catch(e){m=null}   // both changed it: combine the changes, the later edit wins a clash
+     v=m?canonJ(m):(l>r?l:r)}
+    if(v!==l){lchanged=true;down++;if(v===undefined){recs.delete(i);delete SM[kind+'/'+i]}else{const o=JSON.parse(v);recs.set(i,o);smSet(kind,o)}}
+    if(v!==r){up++;pk[i]=v===undefined?null:v;if(b!==undefined)res[i]=b}   // we are writing this one: keep the old agreed version until a later look confirms the database really holds ours (another device may have written the same record at the same moment)
+    else if(v!==undefined)res[i]=v}
    nextS[kind]=[...recs.values()];push[kind]=pk;nb[kind]=res}
-  if(lchanged){for(const k of KINDS)S[k]=nextS[k];lv++;try{localStorage.setItem('scvault',JSON.stringify(S))}catch(e){}render()}
+  if(lchanged){for(const k of KINDS)S[k]=nextS[k];lv++;saveSM();try{localStorage.setItem('scvault',JSON.stringify(S))}catch(e){}render()}
   const after=lv;
   let pushed=false;
   for(const kind of KINDS)if(Object.keys(push[kind]).length){await fb(c,'PATCH','/'+kind,push[kind],'?print=silent');pushed=true}
   if(pushed)await fb(c,'PUT','/rev',rid(),'?print=silent');
   localStorage.setItem(BK,JSON.stringify(nb));
+  if(up||down)st.ch={t:Date.now(),up,down};
   Object.assign(st,{ok:true,err:'',last:Date.now()/1e3,seen:rrev,lrev:after,full:Date.now()});
  }catch(e){
   Object.assign(st,{ok:false,err:errMsg(e),seen:false,lrev:null})
@@ -651,20 +681,27 @@ async function connect(text){
  const created=!room;
  if(created)room=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
  if(!/^[A-Za-z0-9_-]{6,64}$/.test(room))throw'The room part of that sync code is not valid.';
- const c={url,room};
+ const c={url,room},p=cfg();
  try{await fb(c,'GET','/rev')}catch(e){throw errMsg(e,true)}   // checks the address and the database rules before saving anything
- localStorage.setItem(SYK,JSON.stringify(c));localStorage.removeItem(BK);
- Object.assign(st,{ok:null,err:'',last:0,seen:false,lrev:null,full:0});kick();return created}
+ localStorage.setItem(SYK,JSON.stringify(c));
+ if(!(p.url===url&&p.room===room))localStorage.removeItem(BK);   // joining again with the same code keeps what we already agreed on
+ Object.assign(st,{ok:null,err:'',last:0,seen:false,lrev:null,full:0});offAt=0;kick();return created}
 function disconnect(){localStorage.removeItem(SYK);localStorage.removeItem(BK);Object.assign(st,{ok:null,err:'',last:0,seen:false,lrev:null,full:0})}
-function status(){const c=cfg(),on=!!(c.url&&c.room);return{on,ok:on?st.ok:null,err:on?st.err:'',last:st.last,code:on?c.url+'#'+c.room:''}}
-return{touch(){lv++;kick()},start(){loop();document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()})},connect,disconnect,status,
- now(){Object.assign(st,{seen:false,lrev:null});kick()}};
+function status(){const c=cfg(),on=!!(c.url&&c.room);return{on,ok:on?st.ok:null,err:on?st.err:'',last:st.last,ch:st.ch,code:on?c.url+'#'+c.room:''}}
+function start(){
+ loop();
+ if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
+ if(typeof window!=='undefined')window.addEventListener('storage',e=>{   // another tab of this page saved: follow it, so two tabs never fight
+  if(e.key==='scvault'&&e.newValue){try{const n=JSON.parse(e.newValue);for(const k of Object.keys(S))delete S[k];Object.assign(S,n);render()}catch(_){}}
+  else if(e.key===MK&&e.newValue){try{SM=JSON.parse(e.newValue)}catch(_){}}})}
+smInit();
+return{touch(){lv++;stamp();kick()},start,connect,disconnect,status,now(){Object.assign(st,{seen:false,lrev:null});kick()}};
 })();
 // ---- the SYNC button and dialog ----
 let SY=null;
 function syncDot(){const b=$('#syncb');if(!b)return;const on=SY&&SY.on,c=!on?'off':SY.ok===false?'bad':SY.ok?'ok':'wait';
  b.innerHTML='<i class="dot '+c+'"></i>SYNC';b.title=!on?'Not shared yet. Click to share this vault with a friend.':SY.ok===false?SY.err:SY.ok?'Live: changes sync within a few seconds':'Connecting…'}
-const syText=s=>s.ok===false?'<span class="miss">Problem:</span> '+esc(s.err):s.ok?'<span class="ok">Live.</span> Last checked '+new Date(s.last*1000).toLocaleTimeString():'Connecting…';
+const syText=s=>s.ok===false?'<span class="miss">Problem:</span> '+esc(s.err):s.ok?'<span class="ok">Live.</span> Last checked '+new Date(s.last*1000).toLocaleTimeString()+(s.ch?' · last change '+new Date(s.ch.t).toLocaleTimeString()+' (received '+s.ch.down+', sent '+s.ch.up+')':''):'Connecting…';
 function showSync(msg,err){
  const s=SYNC.status(),m=`<p id="symsg" class="dim"${err?' style="color:#ff6b5b"':''}>${esc(msg||'')}</p>`,
   rules='{"rules":{"rooms":{"$room":{".read":true,".write":true}}}}';
