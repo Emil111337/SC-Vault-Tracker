@@ -4,6 +4,7 @@
 <title>Rare Loot Vault</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
+/* Rare Loot Vault - all styling (themes are CSS variables on :root) */
 :root{--bg:#04080e;--bg2:#09141f;--panel:rgba(12,26,42,.88);--line:rgba(80,190,255,.24);--grid:rgba(80,190,255,.05);--text:#d6ecf8;--dim:#7d9bb0;--acc:#3cc8ff;--glow:0 0 18px rgba(60,200,255,.3);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#e8f0f6;--bg2:#dbe8f1;--panel:rgba(255,255,255,.92);--line:rgba(10,110,170,.3);--grid:rgba(10,110,170,.07);--text:#0c2535;--dim:#4d6a7e;--acc:#0a7db5;--glow:0 0 14px rgba(10,125,181,.2);color-scheme:light}}
 :root[data-theme="light"]{--bg:#e8f0f6;--bg2:#dbe8f1;--panel:rgba(255,255,255,.92);--line:rgba(10,110,170,.3);--grid:rgba(10,110,170,.07);--text:#0c2535;--dim:#4d6a7e;--acc:#0a7db5;--glow:0 0 14px rgba(10,125,181,.2);color-scheme:light}
@@ -107,7 +108,8 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--acc)}.bar input{
 .pal{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;background:var(--c)}.sw.on{border-color:var(--text);box-shadow:0 0 0 2px var(--c)}
 .scard .ship-art{height:130px;margin:-14px -16px 10px}
 @media(max-width:620px){.qa{flex-wrap:wrap}.qa input{flex:1 1 100%!important;min-width:0}.qa button{flex:1 1 auto}.scard .ship-art{height:104px}}
-</style></head><body>
+</style>
+</head><body>
 <header>
  <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7z"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z"/></svg><div><b>RARE LOOT VAULT</b><small>PERSONAL INVENTORY // MOBIGLAS</small></div></div>
  <nav><button data-t="vault">VAULT</button><button data-t="fleet">FLEET</button><button data-t="locs">LOCATIONS</button><button data-t="builds">BUILDS</button></nav>
@@ -165,6 +167,7 @@ function render(){
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  tab==='vault'?vault():tab==='fleet'?fleet():tab==='locs'?locsView():builds();
 }
+
 const PCOL=['#3cc8ff','#ff8a3c','#5fd36b','#e24ff0','#ffd83c','#ff5a7a','#9aa8ff','#7be0c3'];
 let ME=null,PCUR='',PFIRST=false;try{ME=JSON.parse(localStorage.getItem('scv_me')||'null')}catch(e){}
 const pl=id=>id?(S.players||[]).find(p=>p.id===id):null;
@@ -204,6 +207,7 @@ function removePlayer(){
  else{const to=how==='me'&&ME?ME.id:'';S.items.forEach(i=>{if(i.owner===id)i.owner=to});S.ships.forEach(x=>{if(x.owner===id)x.owner=to})}
  S.players=S.players.filter(x=>x.id!==id);S.gone=S.gone||[];if(!S.gone.some(g=>g.id===id))S.gone.push({id,name:p.name,t:Date.now()});
  if(F.own===id)F.own='';RM=null;closeM();persist()}
+
 const PLACES=[['Lorville','Hurston','City'],['Teasa Spaceport','Hurston','Spaceport'],['Everus Harbor','Hurston','Station'],['Hurston','Hurston','Planet'],['Arial','Hurston','Moon'],['Aberdeen','Hurston','Moon'],['Magda','Hurston','Moon'],['Ita','Hurston','Moon'],
 ['Orison','Crusader','City'],['August Dunlow Spaceport','Crusader','Spaceport'],['Seraphim Station','Crusader','Station'],['Crusader','Crusader','Planet'],['Cellin','Crusader','Moon'],['Daymar','Crusader','Moon'],['Yela','Crusader','Moon'],['Grim HEX','Crusader','Station'],
 ['Area18','ArcCorp','City'],['Riker Memorial Spaceport','ArcCorp','Spaceport'],['Baijini Point','ArcCorp','Station'],['ArcCorp','ArcCorp','Planet'],['Lyria','ArcCorp','Moon'],['Wala','ArcCorp','Moon'],
@@ -262,6 +266,7 @@ function doMove(){
   else{o.loc=to;o.owner=ow}}
  else{o.qty=q-n;if(dest)dest.qty=(+dest.qty||0)+n;else S.items.push({...o,id:uid(),t:Date.now(),qty:n,loc:to,owner:ow})}
  closeM();persist()}
+
 function card(i){return `<article class="card" style="--r:${RC[i.rar]||'#3cc8ff'}" data-id="${esc(i.id)}"><div class="card-art" data-art-id="${esc(i.id)}"><div class="art-placeholder">${ico(i.cat)}</div><img alt="${esc(i.name)}" loading="lazy" decoding="async" hidden><span class="art-label">ITEM REFERENCE</span><div class="ic">${ico(i.cat)}</div></div><div class="card-body"><h3>${esc(i.name)}</h3><div class="m">${[i.sub,i.size,i.grade&&'Grade '+i.grade].filter(Boolean).map(esc).join(' · ')}${i.mfr?'<br>'+esc(i.mfr):''}</div><div class="tags"><span class="rar">${esc(i.rar)}</span>${i.cls?`<span>${esc(i.cls)}</span>`:''}${i.craft?'<span>craftable</span>':''}${i.src==='wiki'?'<span title="From the Star Citizen Wiki">✓ wiki</span>':''}${fitTag(i)}</div><div class="foot"><span class="fl">${i.loc?'<span>▸ '+esc(i.loc)+'</span>':''}${ownTag(i.owner)}</span><span class="q"><i data-q="-1">−</i><b>×${+i.qty||0}</b><i data-q="1">+</i></span></div></div></article>`}
 function vault(){
  const I=vis(S.items),q=F.q.toLowerCase();
@@ -294,20 +299,24 @@ function bform(){
 }
 const say=(t,err)=>{const m=$('#msg');if(m){m.textContent=t;m.className=err?'err':''}};
 let PICKS=[];
+
 // Visual item references: ask the Star Citizen Wiki for a page thumbnail, then cache the URL locally.
 // Image lookup is enabled for every inventory item and every fleet ship (weapons, missiles, armor, components, ships, misc).
-const IMG_CACHE_KEY='scv_item_image_cache2',IMG_OK_TTL=30*864e5,IMG_MISS_TTL=864e5;
+const IMG_CACHE_KEY='scv_item_image_cache3',IMG_OK_TTL=30*864e5,IMG_MISS_TTL=864e5,IMG_RETRY_MS=10*6e4;
 let IMG_CACHE={};try{IMG_CACHE=JSON.parse(localStorage.getItem(IMG_CACHE_KEY)||'{}')||{}}catch(e){}
+// Keep pictures found by the previous version; its "not found" entries are dropped so those items are tried again.
+try{const old=JSON.parse(localStorage.getItem('scv_item_image_cache2')||'{}');for(const k in old)if(old[k]&&old[k].url&&!IMG_CACHE[k])IMG_CACHE[k]=old[k]}catch(e){}
 let IMG_OBSERVER=null,IMG_QUEUE=[],IMG_BUSY=false,IMG_QUEUED=new Set();
 const canShowItemArt=i=>!!i&&!!String(i.name||'').trim();
 const artItem=id=>S.items.find(x=>String(x.id)===String(id))||(S.ships||[]).find(x=>String(x.id)===String(id));
 const artKey=i=>String(i.slug||i.name||'').toLowerCase().trim();
 const cleanTitle=s=>String(s||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
-function cacheItemArt(k,url){IMG_CACHE[k]={url:url||'',t:Date.now()};try{const keys=Object.keys(IMG_CACHE);if(keys.length>500)keys.sort((a,b)=>(IMG_CACHE[a].t||0)-(IMG_CACHE[b].t||0)).slice(0,keys.length-400).forEach(x=>delete IMG_CACHE[x]);localStorage.setItem(IMG_CACHE_KEY,JSON.stringify(IMG_CACHE))}catch(e){}}
-function showCardArt(id,url){document.querySelectorAll('.card-art[data-art-id="'+CSS.escape(String(id))+'"]').forEach(el=>{const im=el.querySelector('img');if(!im||!url)return;im.onload=()=>el.classList.add('has-image');im.onerror=()=>{im.hidden=true;el.classList.remove('has-image')};im.src=url;im.hidden=false})}
+// retryMs: for a failed lookup (network / rate limit), try again after that long instead of treating it as "no picture".
+function cacheItemArt(k,url,retryMs){IMG_CACHE[k]={url:url||'',t:retryMs?Date.now()-(IMG_MISS_TTL-retryMs):Date.now()};try{const keys=Object.keys(IMG_CACHE);if(keys.length>500)keys.sort((a,b)=>(IMG_CACHE[a].t||0)-(IMG_CACHE[b].t||0)).slice(0,keys.length-400).forEach(x=>delete IMG_CACHE[x]);localStorage.setItem(IMG_CACHE_KEY,JSON.stringify(IMG_CACHE))}catch(e){}}
+function showCardArt(id,url){document.querySelectorAll('.card-art[data-art-id="'+CSS.escape(String(id))+'"]').forEach(el=>{const im=el.querySelector('img');if(!im||!url)return;im.onload=()=>el.classList.add('has-image');im.onerror=()=>{im.hidden=true;el.classList.remove('has-image');const it=artItem(id);if(it)cacheItemArt(artKey(it),'')};im.referrerPolicy='no-referrer';im.src=url;im.hidden=false})}
 async function wikiThumbs(q){
  const p=new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',generator:'search',gsrsearch:'"'+q+'"',gsrnamespace:'0',gsrlimit:'8',prop:'pageimages',piprop:'thumbnail',pithumbsize:'480',pilicense:'any'});
- const r=await fetch('https://starcitizen.tools/api.php?'+p.toString(),{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Wiki image lookup failed');
+ const r=await fetch('https://starcitizen.tools/api.php?'+p.toString(),{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Wiki image lookup failed ('+r.status+')');
  const d=await r.json();return d&&d.query&&Array.isArray(d.query.pages)?d.query.pages:[]
 }
 function artQueries(i){
@@ -329,21 +338,29 @@ function rankArt(pages,name,slugTxt){
   const sub=tt.length>=2&&tt.every(w=>wt.has(w));
   return{page:x,score:exact?4:close?2:sub?1:0}}).filter(x=>x.score).sort((a,b)=>b.score-a.score)
 }
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function wikiArt(q,name,slugTxt){const ranked=rankArt(await wikiThumbs(q),name,slugTxt),src=ranked[0]&&ranked[0].page.thumbnail.source||'';return/^https:\/\//i.test(src)?src:''}
+// Picture from the item database (the same source the item data comes from), addressed by the item's UUID.
+async function dbArt(i){if(!i.cat||typeof WIKI==='undefined'||!WIKI.itemUuid)return'';const u=await WIKI.itemUuid(i);return/^[0-9a-f-]{32,40}$/i.test(u||'')?'https://cstone.space/uifimages/'+u.toLowerCase()+'.png':''}
+// Order: wiki picture for the exact name, then the item database picture, then wiki pictures for shortened names.
 async function lookupItemArt(i){
  const name=String(i.name||'').trim();if(!name)return'';
- const slugTxt=String(i.slug||'').replace(/[-_]+/g,' ');
- for(const q of artQueries(i)){
-  const ranked=rankArt(await wikiThumbs(q),name,slugTxt),src=ranked[0]&&ranked[0].page.thumbnail.source||'';
-  if(/^https:\/\//i.test(src))return src;
-  await new Promise(r=>setTimeout(r,120))
- }
+ const slugTxt=String(i.slug||'').replace(/[-_]+/g,' '),qs=artQueries(i);
+ let url=qs[0]?await wikiArt(qs[0],name,slugTxt):'';if(url)return url;
+ let dbErr=null;try{url=await dbArt(i)}catch(e){dbErr=e}   // a database hiccup must not stop the wiki fallbacks below
+ if(url)return url;
+ for(const q of qs.slice(1)){await sleep(120);url=await wikiArt(q,name,slugTxt);if(url)return url}
+ if(dbErr)throw dbErr;   // nothing found AND the database failed: report it so the lookup is retried later
  return''
 }
 async function runImageQueue(){
  if(IMG_BUSY)return;IMG_BUSY=true;
  while(IMG_QUEUE.length){const job=IMG_QUEUE.shift();IMG_QUEUED.delete(job.id);const item=artItem(job.id);
   if(!item||!canShowItemArt(item)){continue}const key=artKey(item);if(!key)continue;
-  try{const url=await lookupItemArt(item);cacheItemArt(key,url);if(url)showCardArt(item.id,url)}catch(e){cacheItemArt(key,'')}
+  try{const url=await lookupItemArt(item);cacheItemArt(key,url);if(url)showCardArt(item.id,url)}
+  catch(e){const limited=/too many|429/i.test(String(e&&e.message||e));job.tries=(job.tries||0)+1;
+   if(limited&&job.tries<3){IMG_QUEUED.add(job.id);IMG_QUEUE.push(job);await sleep(3000*job.tries)}   // rate limited: wait, then try again
+   else cacheItemArt(key,'',IMG_RETRY_MS)}                                                              // other failure: not a real "no picture", retry soon
   await new Promise(resolve=>setTimeout(resolve,180));
  }
  IMG_BUSY=false;
@@ -359,6 +376,7 @@ function watchCardImagesNow(){
  if(!IMG_OBSERVER)IMG_OBSERVER=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){IMG_OBSERVER.unobserve(e.target);queueCardArt(e.target)}}),{rootMargin:'240px 0px'});
  els.forEach(el=>{const item=artItem(el.dataset.artId);if(item&&canShowItemArt(item)){const c=IMG_CACHE[artKey(item)];if(c&&c.url&&Date.now()-(c.t||0)<IMG_OK_TTL)showCardArt(item.id,c.url);else IMG_OBSERVER.observe(el)}})
 }
+
 async function search(q){if(q.trim().length<2)throw'Type at least 2 characters.';return await WIKI.items(q)}
 const desc=d=>[d.sub,d.size,d.grade&&'Grade '+d.grade,d.cls,d.mfr].filter(Boolean).join(' · ');
 const picker=(r,act)=>'Several matches, pick one:<div class="picks">'+r.map((d,i)=>`<button data-act="${act}" data-i="${i}">${esc(d.name)} <small>${esc(desc(d))}</small></button>`).join('')+'</div>';
@@ -390,6 +408,7 @@ async function fillForm(el){
   PICKS=r;m.innerHTML=picker(r,'fpick');
  }catch(e){if(m.isConnected)m.textContent=String(e.message||e)}finally{el.disabled=false}
 }
+
 const SLOTT=['Shield','Ship Armor','Cooler','Power Plant','Quantum Drive','Jump Drive','Radar','Life Support','Flight Controller','Countermeasure','Gun','Turret','Mining Laser','Missile Rack'],EQ=new Set([...SLOTT,'Mining Laser']);
 const CATOF=t=>['Gun','Turret','Missile Rack','Mining Laser','Countermeasure'].includes(t)?'Ship Weapons':'Components',shipName=h=>h.nick||h.name;
 const fitted=id=>{const L=[];S.ships.forEach(h=>(h.slots||[]).forEach(s=>{if(s.item===id)L.push({h,s})}));return L};
@@ -474,6 +493,7 @@ function openPicker(hid,sid){
  $('#box').innerHTML=`<h2>${esc(s.type)} ${esc(s.size)} · ${esc(shipName(h))}</h2><p class="dim">${esc(s.label||'')}${cur?' · fitted: '+esc(cur.name):hasSt?' · running the stock part':' · empty slot'}</p>${stl}${nt}${cur?`<button class="danger" data-act="unequip">${hasSt?'RESTORE STOCK PART':'UNEQUIP'}</button>`:''}<div style="margin-top:8px">${rows||'<div class="dim">You have no '+esc(s.type)+' in your vault yet. Add one on the Vault tab first.</div>'}</div><div class="row"><span></span><button data-act="close">CLOSE</button></div>`;openM()}
 function equip(id){const h=S.ships.find(x=>x.id===PK.h),s=h&&h.slots.find(x=>x.id===PK.s),it=S.items.find(i=>i.id===id);if(!s||!it)return;const f=fitted(id);if(f.length>=(+it.qty||0)){const o=f.find(x=>x.s!==s);if(o)o.s.item=null}s.item=id;closeM();persist()}
 const two=(el,fn,t)=>{if(el.dataset.s)fn();else{el.dataset.s=1;el.textContent=t||'CONFIRM?'}};
+
 const acts={
  add:()=>editItem(),close:closeM,me:()=>showProfile(),meCol(d){PCUR=d.col;document.querySelectorAll('.sw').forEach(e=>e.classList.toggle('on',e.dataset.col===d.col))},meSave,rmPlayer:d=>showRemovePlayer(d.id),rmGo:()=>removePlayer(),moveItem:d=>moveForm('i',d.id),moveShip:d=>moveForm('s',d.id),doMove,editItemRow:d=>editItem(d.id),sync:()=>showSync(),
  syJoin(){const v=$('#sy_code').value.trim();if(!v)return $('#sy_code').focus();return syGo(v)},
@@ -520,9 +540,10 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.cla
 $('#fcls').innerHTML='<option value="">All classes</option>'+opts(CLS);$('#frar').innerHTML='<option value="">All rarities</option>'+opts(RAR);
 $('#q').oninput=e=>{F.q=e.target.value;vault()};$('#fcls').onchange=e=>{F.cls=e.target.value;vault()};$('#frar').onchange=e=>{F.rar=e.target.value;vault()};$('#fsort').onchange=e=>{F.sort=e.target.value;vault()};$('#floc').onchange=e=>{F.loc=e.target.value;vault()};$('#lq').oninput=()=>locsView();try{$('#qloc').value=localStorage.getItem('scv_qloc')||''}catch(e){}$('#qloc').oninput=e=>{try{localStorage.setItem('scv_qloc',e.target.value)}catch(x){}};$('#fsh').onchange=()=>fleet();$('#fequ').onchange=e=>{F.equ=e.target.value;vault()};
 render();
+
 // ---- Star Citizen Wiki lookups, straight from the browser (port of the old local helper) ----
 const WIKI=(()=>{
-const BASE='https://api.star-citizen.wiki/api',TTL=7*864e5,CK='scv_lookup_cache';
+const BASE='https://api.star-citizen.wiki/api',TTL=7*864e5,CK='scv_lookup_cache2';
 const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const TYPES={Shield:['Components','Shield'],Cooler:['Components','Cooler'],PowerPlant:['Components','Power Plant'],QuantumDrive:['Components','Quantum Drive'],JumpDrive:['Components','Jump Drive'],Radar:['Components','Radar'],FlightController:['Components','Flight Controller'],ShieldController:['Components','Shield Controller'],WeaponGun:['Ship Weapons','Gun'],Turret:['Ship Weapons','Turret'],WeaponMining:['Ship Weapons','Mining Laser'],WeaponDefensive:['Ship Weapons','Countermeasure'],MissileLauncher:['Ship Weapons','Missile Rack'],Missile:['Missiles','Missile'],Bomb:['Missiles','Bomb'],Paints:['Ships','Livery'],LifeSupportGenerator:['Components','Life Support']};
 const FPS_SUB={'sniper rifle':'Sniper','assault rifle':'Rifle','rifle':'Rifle','submachine gun':'SMG','smg':'SMG','pistol':'Pistol','shotgun':'Shotgun','light machine gun':'LMG','lmg':'LMG','launcher':'Launcher','rocket launcher':'Launcher'};
@@ -553,7 +574,7 @@ function norm(it){
  const[cat,sub]=classify(it);let size='';
  if(['Components','Ship Weapons','Missiles'].includes(cat)){const n=toInt(it.size);if(n>0)size='S'+n}
  const grade=GR.includes(it.grade)?it.grade:'',cls=CLS.includes(it.class)?it.class:'';
- return{name,cat,sub,mfr:mfrOf(it),size,grade,cls,rar:rarity(it,grade),slug:str(it.slug),craft:!!it.is_craftable,loot:!!it.is_lootable}}
+ return{name,cat,sub,mfr:mfrOf(it),size,grade,cls,rar:rarity(it,grade),slug:str(it.slug),uuid:str(it.uuid),craft:!!it.is_craftable,loot:!!it.is_lootable}}
 const rank=(name,key)=>{const n=name.toLowerCase();return n===key?0:n.startsWith(key)?1:2};
 const byRank=key=>(a,b)=>rank(a.name,key)-rank(b.name,key)||a.name.length-b.name.length;
 // ---- ships ----
@@ -636,6 +657,14 @@ const api={
     const d=norm(it);if(!d)continue;const k=[d.name,d.cat,d.sub,d.size,d.grade,d.cls,d.mfr].join('\u0001');
     if(seen.has(k))continue;seen.add(k);out.push(d)}
    out.sort(byRank(key));return out.slice(0,12)})},
+ // The item database keeps one picture per item, addressed by the item's UUID. Used for pictures when the
+ // wiki page has none. Returns '' when the item cannot be found.
+ async itemUuid(i){const name=str(i.name).trim();if(!name)return'';if(i.uuid)return str(i.uuid);
+  const key='uuid:'+name.toLowerCase()+'|'+str(i.mfr).toLowerCase()+'|'+str(i.cat).toLowerCase();
+  return cached(key,async()=>{
+   const rows=rowsOf(await getJson('/items',{'filter[name]':name,'page[size]':25})).filter(it=>str(it.name).trim().toLowerCase()===name.toLowerCase()&&it.uuid);
+   const score=it=>{const d=norm(it)||{};return(i.cat&&d.cat===i.cat?2:0)+(i.mfr&&str(d.mfr).toLowerCase()===str(i.mfr).toLowerCase()?2:0)+(i.sub&&d.sub===i.sub?1:0)};
+   rows.sort((a,b)=>score(b)-score(a));return rows[0]?str(rows[0].uuid):''})},
  async ships(q){q=q.trim();const key=q.toLowerCase();
   return cached('v2:'+key,async()=>{
    const seen=new Set(),out=[];
@@ -680,6 +709,7 @@ function mergeObj(b,l,r,ml,mr){
 function mergeRec(b,l,r){const ml=l._m||0,mr=r._m||0,o=mergeObj(isO(b)?b:{},l,r,ml,mr);o._m=Math.max(ml,mr);if(!o._m)delete o._m;return o}
 // an editor was open on version o; the user saved e; c is what the record looks like now (it may have changed meanwhile). Keep their edits AND whatever arrived while the form was open.
 function mergeEdit(o,e,c){if(!o||!c)return e;EDIT=true;try{const m=mergeObj(o,e,c,1,0);if(c._m!==undefined)m._m=c._m;return m}finally{EDIT=false}}
+
 const SYNC=(()=>{
 const SYK='scv_sync',BK='scv_syncbase',MK='scv_sm',KINDS=['items','builds','ships','players','gone'];
 const st={ok:null,err:'',last:0,seen:false,lrev:null,full:0,busy:false,again:false,ch:null};
@@ -802,4 +832,5 @@ async function syGo(v){const m=$('#symsg');m.textContent='Connecting…';m.style
  try{await SYNC.connect(v);SY=SYNC.status();syncDot();if(ME)showSync('Connected. Your friend can join with the code below.');else showProfile(true)}catch(e){m.textContent=String(e.message||e);m.style.color='#ff6b5b'}}
 
 (async()=>{if(ensureMe())persist();render();SY=SYNC.status();syncDot();SYNC.start();setInterval(()=>{SY=SYNC.status();syncDot();const e=$('#sy_st');if(e)e.innerHTML=syText(SY)},1000);migrateShips()})();
-</script></body></html>
+</script>
+</body></html>
