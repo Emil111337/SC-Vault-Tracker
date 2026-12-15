@@ -28,11 +28,21 @@ main{padding:0 20px 50px;max-width:1500px;margin:auto}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
 input,select,textarea{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:8px 10px;font:inherit;border-radius:0}
 input:focus,select:focus,textarea:focus{outline:1px solid var(--acc)}.bar input{flex:1 1 220px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}
-.card{--r:#3cc8ff;position:relative;padding:14px 14px 10px 16px;border:1px solid var(--line);border-left:3px solid var(--r);cursor:pointer;background:linear-gradient(135deg,var(--panel),transparent 150%);box-shadow:inset 0 0 45px color-mix(in srgb,var(--r) 14%,transparent);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));transition:.15s}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:12px}
+.card{--r:#3cc8ff;position:relative;padding:0;border:1px solid var(--line);border-left:3px solid var(--r);cursor:pointer;background:linear-gradient(135deg,var(--panel),transparent 150%);box-shadow:inset 0 0 45px color-mix(in srgb,var(--r) 14%,transparent);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));transition:.15s;min-width:0}
 .card:hover{transform:translateY(-2px);border-color:var(--r)}
-.card .ic{position:absolute;right:16px;top:12px;width:28px;height:28px;color:var(--r)}
-.card h3{margin:0 38px 3px 0;font-size:13px;letter-spacing:.06em;line-height:1.3}.card .m{color:var(--dim);font-size:14px}
+.card-art{height:136px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 58%,color-mix(in srgb,var(--r) 22%,transparent),transparent 68%),linear-gradient(140deg,rgba(60,200,255,.055),transparent 65%);border-bottom:1px solid color-mix(in srgb,var(--r) 22%,var(--line))}
+.card-art:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 60%,rgba(3,9,16,.25));}
+.card-art img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;padding:10px 18px;filter:drop-shadow(0 8px 13px rgba(0,0,0,.38));transition:opacity .2s}
+.card-art img[hidden]{display:none}
+.card-art .art-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:color-mix(in srgb,var(--r) 66%,var(--dim));opacity:.72}
+.card-art .art-placeholder svg{width:54px;height:54px;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--r) 45%,transparent))}
+.card-art.has-image .art-placeholder{display:none}
+.card .ic{position:absolute;z-index:2;right:12px;top:10px;width:23px;height:23px;color:var(--r);opacity:.85;filter:drop-shadow(0 1px 5px #000)}
+.art-label{position:absolute;z-index:2;left:12px;bottom:8px;font:700 8px Orbitron,sans-serif;letter-spacing:.18em;color:var(--dim);text-shadow:0 1px 4px #000;pointer-events:none}
+.card-body{padding:11px 13px 10px}
+.card h3{margin:0 34px 3px 0;font-size:13px;letter-spacing:.06em;line-height:1.3}.card .m{color:var(--dim);font-size:14px}
+@media(max-width:620px){#grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:9px}.card-art{height:112px}.card-body{padding:9px 10px 9px}.card h3{font-size:12px}}
 .tags{margin-top:4px}.tags span,.chip{display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:1px 7px;border:1px solid var(--line);margin:4px 4px 0 0}
 .tags .rar{color:var(--r);border-color:var(--r)}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;color:var(--dim);gap:8px}
@@ -95,6 +105,8 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--acc)}.bar input{
 .fl{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;min-width:0}.lr .ow{flex:none}
 #who .av,#meb .av,.lr .av{margin:0 6px 0 0}#meb{display:inline-flex;align-items:center}#who:empty{display:none}
 .pal{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;background:var(--c)}.sw.on{border-color:var(--text);box-shadow:0 0 0 2px var(--c)}
+.scard .ship-art{height:130px;margin:-14px -16px 10px}
+@media(max-width:620px){.qa{flex-wrap:wrap}.qa input{flex:1 1 100%!important;min-width:0}.qa button{flex:1 1 auto}.scard .ship-art{height:104px}}
 </style></head><body>
 <header>
  <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7z"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z"/></svg><div><b>RARE LOOT VAULT</b><small>PERSONAL INVENTORY // MOBIGLAS</small></div></div>
@@ -126,7 +138,7 @@ input:focus,select:focus,textarea:focus{outline:1px solid var(--acc)}.bar input{
   <div id="lgrid" class="lcols"></div>
  </section>
 </main>
-<footer style="text-align:center;color:var(--dim);font-size:12px;padding:0 0 24px">Item data: Star Citizen Wiki API (api.star-citizen.wiki). Your vault is saved in this browser; use SYNC to share it with a friend, and DATA to keep a backup.<br><span id="ver">Version 2026-12-14 · sync v2 · people list</span></footer>
+<footer style="text-align:center;color:var(--dim);font-size:12px;padding:0 0 24px">Item data: Star Citizen Wiki API (api.star-citizen.wiki). Item thumbnails: Star Citizen Wiki, when available. Your vault is saved in this browser; use SYNC to share it with a friend, and DATA to keep a backup.<br><span id="ver">Version 2026-12-14 · image cards · sync v2 · people list</span></footer>
 <datalist id="locdl"></datalist>
 <div id="modal"><div id="box"></div></div>
 <script>
@@ -250,7 +262,7 @@ function doMove(){
   else{o.loc=to;o.owner=ow}}
  else{o.qty=q-n;if(dest)dest.qty=(+dest.qty||0)+n;else S.items.push({...o,id:uid(),t:Date.now(),qty:n,loc:to,owner:ow})}
  closeM();persist()}
-function card(i){return `<article class="card" style="--r:${RC[i.rar]||'#3cc8ff'}" data-id="${i.id}"><div class="ic">${ico(i.cat)}</div><h3>${esc(i.name)}</h3><div class="m">${[i.sub,i.size,i.grade&&'Grade '+i.grade].filter(Boolean).map(esc).join(' · ')}${i.mfr?'<br>'+esc(i.mfr):''}</div><div class="tags"><span class="rar">${esc(i.rar)}</span>${i.cls?`<span>${esc(i.cls)}</span>`:''}${i.craft?'<span>craftable</span>':''}${i.src==='wiki'?'<span title="From the Star Citizen Wiki">✓ wiki</span>':''}${fitTag(i)}</div><div class="foot"><span class="fl">${i.loc?'<span>▸ '+esc(i.loc)+'</span>':''}${ownTag(i.owner)}</span><span class="q"><i data-q="-1">−</i><b>×${+i.qty||0}</b><i data-q="1">+</i></span></div></article>`}
+function card(i){return `<article class="card" style="--r:${RC[i.rar]||'#3cc8ff'}" data-id="${esc(i.id)}"><div class="card-art" data-art-id="${esc(i.id)}"><div class="art-placeholder">${ico(i.cat)}</div><img alt="${esc(i.name)}" loading="lazy" decoding="async" hidden><span class="art-label">ITEM REFERENCE</span><div class="ic">${ico(i.cat)}</div></div><div class="card-body"><h3>${esc(i.name)}</h3><div class="m">${[i.sub,i.size,i.grade&&'Grade '+i.grade].filter(Boolean).map(esc).join(' · ')}${i.mfr?'<br>'+esc(i.mfr):''}</div><div class="tags"><span class="rar">${esc(i.rar)}</span>${i.cls?`<span>${esc(i.cls)}</span>`:''}${i.craft?'<span>craftable</span>':''}${i.src==='wiki'?'<span title="From the Star Citizen Wiki">✓ wiki</span>':''}${fitTag(i)}</div><div class="foot"><span class="fl">${i.loc?'<span>▸ '+esc(i.loc)+'</span>':''}${ownTag(i.owner)}</span><span class="q"><i data-q="-1">−</i><b>×${+i.qty||0}</b><i data-q="1">+</i></span></div></div></article>`}
 function vault(){
  const I=vis(S.items),q=F.q.toLowerCase();
  $('#cats').innerHTML=['All',...Object.keys(CATS)].map(c=>`<button class="${F.cat===c?'on':''}" data-c="${c}">${c==='All'?'':ico(c)}${c.toUpperCase()} <em>${c==='All'?I.length:I.filter(i=>i.cat===c).length}</em></button>`).join('');
@@ -262,6 +274,7 @@ function vault(){
  const gk=F.sort==='cat'&&F.cat==='All'?i=>i.cat:F.sort==='loc'&&!F.loc?i=>locKey(i.loc)?locName(i.loc):'No location set':null;
  const gh=gk?(()=>{let last,o='';const cnt={};L.forEach(i=>{const k=gk(i);cnt[k]=(cnt[k]||0)+1});L.forEach(i=>{const k=gk(i);if(k!==last){last=k;o+=`<div class="gh">${F.sort==='cat'?ico(i.cat):'<span class="pn">'+PIN+'</span>'}<span>${esc(k.toUpperCase())}</span><em>${cnt[k]}</em></div>`}o+=card(i)});return o})():null;
  $('#grid').innerHTML=L.length?(gh||L.map(card).join('')):I.length?'<div class="empty">No items match these filters.</div>':'<div class="empty"><h3 class="orb">VAULT EMPTY</h3>Log your first rare drop, or load a few sample entries to see how it works.<br><button class="pri" data-act="add">+ ADD ITEM</button><button data-act="sample">LOAD SAMPLE DATA</button></div>';
+ watchCardImages();
 }
 function builds(){
  $('#blist').innerHTML=S.builds.length?S.builds.map(b=>{const m=missing(b);return `<div class="bcard"><div class="bh"><h3>${esc(b.name)}</h3>${b.cls?`<span class="chip">${esc(b.cls)}</span>`:''}<span class="orb ${m?'miss':'ok'}">${m?m+' TO BUY':'READY'}</span><button data-act="editBuild" data-id="${b.id}">EDIT</button></div>${b.slots.map(s=>{const h=have(b,s),o=own(b,s),ok=h>=s.qty;return `<div class="slot"><b class="${ok?'ok':'miss'}">${ok?'✓':'✗'}</b><div>${esc(s.sub)} ${esc(s.size)} ×${s.qty}<small>${o.map(i=>esc(i.name)+' ×'+i.qty).join(', ')||'nothing owned yet'}</small></div><span class="orb ${ok?'ok':'miss'}">${ok?'OK':'BUY '+(s.qty-h)}</span></div>`}).join('')}</div>`}).join(''):'<div class="empty"><h3 class="orb">NO BUILDS YET</h3>Create a build (for example a stealth ship) and list the slots it needs.</div>';
@@ -281,6 +294,71 @@ function bform(){
 }
 const say=(t,err)=>{const m=$('#msg');if(m){m.textContent=t;m.className=err?'err':''}};
 let PICKS=[];
+// Visual item references: ask the Star Citizen Wiki for a page thumbnail, then cache the URL locally.
+// Image lookup is enabled for every inventory item and every fleet ship (weapons, missiles, armor, components, ships, misc).
+const IMG_CACHE_KEY='scv_item_image_cache2',IMG_OK_TTL=30*864e5,IMG_MISS_TTL=864e5;
+let IMG_CACHE={};try{IMG_CACHE=JSON.parse(localStorage.getItem(IMG_CACHE_KEY)||'{}')||{}}catch(e){}
+let IMG_OBSERVER=null,IMG_QUEUE=[],IMG_BUSY=false,IMG_QUEUED=new Set();
+const canShowItemArt=i=>!!i&&!!String(i.name||'').trim();
+const artItem=id=>S.items.find(x=>String(x.id)===String(id))||(S.ships||[]).find(x=>String(x.id)===String(id));
+const artKey=i=>String(i.slug||i.name||'').toLowerCase().trim();
+const cleanTitle=s=>String(s||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
+function cacheItemArt(k,url){IMG_CACHE[k]={url:url||'',t:Date.now()};try{const keys=Object.keys(IMG_CACHE);if(keys.length>500)keys.sort((a,b)=>(IMG_CACHE[a].t||0)-(IMG_CACHE[b].t||0)).slice(0,keys.length-400).forEach(x=>delete IMG_CACHE[x]);localStorage.setItem(IMG_CACHE_KEY,JSON.stringify(IMG_CACHE))}catch(e){}}
+function showCardArt(id,url){document.querySelectorAll('.card-art[data-art-id="'+CSS.escape(String(id))+'"]').forEach(el=>{const im=el.querySelector('img');if(!im||!url)return;im.onload=()=>el.classList.add('has-image');im.onerror=()=>{im.hidden=true;el.classList.remove('has-image')};im.src=url;im.hidden=false})}
+async function wikiThumbs(q){
+ const p=new URLSearchParams({action:'query',format:'json',formatversion:'2',origin:'*',generator:'search',gsrsearch:'"'+q+'"',gsrnamespace:'0',gsrlimit:'8',prop:'pageimages',piprop:'thumbnail',pithumbsize:'480',pilicense:'any'});
+ const r=await fetch('https://starcitizen.tools/api.php?'+p.toString(),{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Wiki image lookup failed');
+ const d=await r.json();return d&&d.query&&Array.isArray(d.query.pages)?d.query.pages:[]
+}
+function artQueries(i){
+ const name=String(i.name||'').replace(/\s+/g,' ').trim(),out=[];const add=q=>{q=String(q||'').replace(/\s+/g,' ').trim();if(q.length>=3&&!out.some(x=>x.toLowerCase()===q.toLowerCase()))out.push(q)};
+ add(name);
+ const plain=name.replace(/\([^)]*\)|\[[^\]]*\]|["\u201c\u201d'\u2018\u2019][^"\u201c\u201d'\u2018\u2019]*["\u201c\u201d'\u2018\u2019]/g,' ');add(plain);
+ if(i.slug)add(String(i.slug).replace(/[-_]+/g,' '));
+ if(i.mfr){const m=String(i.mfr).toLowerCase();const w=plain.split(' ');if(w.length>2&&m.split(/\s+/).some(x=>x&&x===w[0].toLowerCase()))add(w.slice(1).join(' '))}
+ const w=plain.split(' ').filter(Boolean);
+ if(w.length>=3)add(w.slice(0,-1).join(' '));
+ if(w.length>=4)add(w.slice(0,-2).join(' '));
+ return out.slice(0,4)
+}
+function rankArt(pages,name,slugTxt){
+ const wanted=cleanTitle(name),slug=cleanTitle(slugTxt),wt=new Set(String(name).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean));
+ return pages.filter(x=>x.thumbnail&&x.thumbnail.source).map(x=>{const t=cleanTitle(x.title),tt=String(x.title).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const exact=t===wanted||!!slug&&t===slug;
+  const close=t.includes(wanted)&&wanted.length>=5||wanted.includes(t)&&t.length>=7||!!slug&&t.includes(slug)&&slug.length>=5;
+  const sub=tt.length>=2&&tt.every(w=>wt.has(w));
+  return{page:x,score:exact?4:close?2:sub?1:0}}).filter(x=>x.score).sort((a,b)=>b.score-a.score)
+}
+async function lookupItemArt(i){
+ const name=String(i.name||'').trim();if(!name)return'';
+ const slugTxt=String(i.slug||'').replace(/[-_]+/g,' ');
+ for(const q of artQueries(i)){
+  const ranked=rankArt(await wikiThumbs(q),name,slugTxt),src=ranked[0]&&ranked[0].page.thumbnail.source||'';
+  if(/^https:\/\//i.test(src))return src;
+  await new Promise(r=>setTimeout(r,120))
+ }
+ return''
+}
+async function runImageQueue(){
+ if(IMG_BUSY)return;IMG_BUSY=true;
+ while(IMG_QUEUE.length){const job=IMG_QUEUE.shift();IMG_QUEUED.delete(job.id);const item=artItem(job.id);
+  if(!item||!canShowItemArt(item)){continue}const key=artKey(item);if(!key)continue;
+  try{const url=await lookupItemArt(item);cacheItemArt(key,url);if(url)showCardArt(item.id,url)}catch(e){cacheItemArt(key,'')}
+  await new Promise(resolve=>setTimeout(resolve,180));
+ }
+ IMG_BUSY=false;
+}
+function queueCardArt(el){const id=el.dataset.artId,item=artItem(id);if(!item||!canShowItemArt(item))return;
+ const key=artKey(item),c=IMG_CACHE[key],age=c?Date.now()-(c.t||0):Infinity,ttl=c&&c.url?IMG_OK_TTL:IMG_MISS_TTL;
+ if(c&&age<ttl){if(c.url)showCardArt(id,c.url);return}
+ if(!IMG_QUEUED.has(id)){IMG_QUEUED.add(id);IMG_QUEUE.push({id});runImageQueue()}}
+function watchCardImages(){setTimeout(watchCardImagesNow,0)}
+function watchCardImagesNow(){
+ const els=[...document.querySelectorAll('#grid .card-art[data-art-id],#sgrid .card-art[data-art-id]')];
+ if(!('IntersectionObserver' in window)){els.slice(0,24).forEach(queueCardArt);return}
+ if(!IMG_OBSERVER)IMG_OBSERVER=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){IMG_OBSERVER.unobserve(e.target);queueCardArt(e.target)}}),{rootMargin:'240px 0px'});
+ els.forEach(el=>{const item=artItem(el.dataset.artId);if(item&&canShowItemArt(item)){const c=IMG_CACHE[artKey(item)];if(c&&c.url&&Date.now()-(c.t||0)<IMG_OK_TTL)showCardArt(item.id,c.url);else IMG_OBSERVER.observe(el)}})
+}
 async function search(q){if(q.trim().length<2)throw'Type at least 2 characters.';return await WIKI.items(q)}
 const desc=d=>[d.sub,d.size,d.grade&&'Grade '+d.grade,d.cls,d.mfr].filter(Boolean).join(' · ');
 const picker=(r,act)=>'Several matches, pick one:<div class="picks">'+r.map((d,i)=>`<button data-act="${act}" data-i="${i}">${esc(d.name)} <small>${esc(desc(d))}</small></button>`).join('')+'</div>';
@@ -340,8 +418,8 @@ const isOpen=h=>!!OPEN['s:'+h.id];
 function shipCard(h){
  const sl=h.slots||[],fl=sl.filter(s=>s.item).length,r=shipRar(h),op=isOpen(h),nm=shipName(h),ot=ownTag(h.owner);
  const sum=CHIPS.map(([t,l])=>{const L=sl.filter(s=>s.type===t);if(!L.length)return '';const f=L.filter(s=>s.item).length,z=[...new Set(L.map(s=>s.size).filter(Boolean))].sort((a,b)=>parseInt(a.slice(1))-parseInt(b.slice(1)));return `<span class="${f?'on':''}" title="${L.length} slot${L.length>1?'s':''}${f?', '+f+' fitted from your vault':''}">${l}<b>${esc(z.join(' / ')||'–')}</b></span>`}).join('')+(+h.cargo>0?`<span>Cargo<b>${+h.cargo} SCU</b></span>`:'');
- return `<article class="scard" style="--r:${shipCol(h)}"><div class="sh" data-act="toggleShip" data-id="${h.id}"><div class="ic">${ico('Ships')}</div><div><h3>${esc(nm)}</h3><div class="m">${esc([h.nick&&h.name,h.mfr,h.role,h.size&&'Size '+h.size].filter(Boolean).join(' · '))}</div></div><div class="rt"><span class="chip">${esc(r||'Unpriced')}</span>${h.msrp?`<span class="px">$${(+h.msrp).toLocaleString('en-US')}</span>`:''}</div></div><div class="sum">${sum}</div><div class="bar2"><span style="width:${sl.length?fl/sl.length*100:0}%"></span></div><div class="m">${sl.length} slots · ${fl} fitted from your vault, the rest stock${h.loc?' · ▸ '+esc(h.loc):''}${ot?' · '+ot:''}</div>${h.notes?`<div class="m">${esc(h.notes)}</div>`:''}<div class="sbtns"><button class="tg" data-act="toggleShip" data-id="${h.id}">${op?'▴ HIDE COMPONENTS':'▾ COMPONENTS'}</button><button data-act="editShip" data-id="${h.id}">EDIT SHIP</button></div>${op?`<div class="comp"><div class="slots">${slotGroups(h)}</div>${h.slug?`<div class="sbtns"><button data-act="refreshShip" data-id="${h.id}" title="Re-read the default loadout and price from the wiki">↻ REFRESH SLOTS</button></div>`:''}</div>`:''}</article>`}
-function fleet(){
+ return `<article class="scard" style="--r:${shipCol(h)}"><div class="card-art ship-art" data-art-id="${esc(h.id)}"><div class="art-placeholder">${ico('Ships')}</div><img alt="${esc(nm)}" loading="lazy" decoding="async" hidden></div><div class="sh" data-act="toggleShip" data-id="${h.id}"><div class="ic">${ico('Ships')}</div><div><h3>${esc(nm)}</h3><div class="m">${esc([h.nick&&h.name,h.mfr,h.role,h.size&&'Size '+h.size].filter(Boolean).join(' · '))}</div></div><div class="rt"><span class="chip">${esc(r||'Unpriced')}</span>${h.msrp?`<span class="px">$${(+h.msrp).toLocaleString('en-US')}</span>`:''}</div></div><div class="sum">${sum}</div><div class="bar2"><span style="width:${sl.length?fl/sl.length*100:0}%"></span></div><div class="m">${sl.length} slots · ${fl} fitted from your vault, the rest stock${h.loc?' · ▸ '+esc(h.loc):''}${ot?' · '+ot:''}</div>${h.notes?`<div class="m">${esc(h.notes)}</div>`:''}<div class="sbtns"><button class="tg" data-act="toggleShip" data-id="${h.id}">${op?'▴ HIDE COMPONENTS':'▾ COMPONENTS'}</button><button data-act="editShip" data-id="${h.id}">EDIT SHIP</button></div>${op?`<div class="comp"><div class="slots">${slotGroups(h)}</div>${h.slug?`<div class="sbtns"><button data-act="refreshShip" data-id="${h.id}" title="Re-read the default loadout and price from the wiki">↻ REFRESH SLOTS</button></div>`:''}</div>`:''}</article>`}
+function fleet(){setTimeout(watchCardImages,0);
  const k=($('#fsh')||{}).value||'rar',R=h=>SRAR.indexOf(shipRar(h)),A=[...vis(S.ships)];
  A.sort((a,b)=>k==='price'?(+b.msrp||0)-(+a.msrp||0)||shipName(a).localeCompare(shipName(b)):k==='name'?shipName(a).localeCompare(shipName(b)):k==='size'?(+b.size||0)-(+a.size||0)||shipName(a).localeCompare(shipName(b)):k==='new'?(b.t||0)-(a.t||0):R(b)-R(a)||(+b.msrp||0)-(+a.msrp||0)||shipName(a).localeCompare(shipName(b)));
  const V=vis(S.ships);$('#fcount').textContent=V.length?V.length+' ship'+(V.length>1?'s':'')+' · '+V.reduce((n,h)=>n+(h.slots||[]).filter(s=>s.item).length,0)+' parts fitted from your vault':'';
